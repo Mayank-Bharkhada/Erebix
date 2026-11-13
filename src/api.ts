@@ -1,0 +1,42 @@
+// API ROUTER FILE
+
+/*----------------------------------
+- IMPORTS
+----------------------------------*/
+
+// EXPRESS
+import { Router } from "express";
+
+// HANDLERS
+import { ResponseHandler } from "@/shared/handlers/response.handler";
+
+// MIDDLEWARES
+import { authMiddleware } from "@/services/auth/middleware.auth";
+
+// ROUTERS
+import authRouter from "@/services/auth/router.auth";
+import tokenRouter from "@/services/auth/modules/tokens/router.tokens";
+
+/*----------------------------------
+- ROUTER
+----------------------------------*/
+
+const apiRouter = Router();
+
+// API-level health check
+apiRouter.get("/health", (req, res) =>
+  ResponseHandler.ok(res, "API is healthy", {
+    status: "healthy",
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+    version: "1.0.0",
+  })
+);
+
+// Auth — public routes
+apiRouter.use("/auth", authRouter);
+
+// Tokens — requires authenticated user
+apiRouter.use("/tokens", authMiddleware("user"), tokenRouter);
+
+export default apiRouter;

@@ -1,0 +1,10 @@
+
+// FOLDERS
+node_modules
+dist
+
+-----
+
+// FILES
+.env
+package-lock.json
