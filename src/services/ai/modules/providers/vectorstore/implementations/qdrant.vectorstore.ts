@@ -61,7 +61,7 @@ class QdrantVectorStore extends BaseVectorStoreProvider {
     try {
       await this.client.upsert(collection, {
         wait: true,
-        points: [{ id, vector, payload }],
+        points: [{ id, vector, payload: payload as Record<string, unknown> }],
       });
     } catch (error) {
       throw new VectorStoreError(
@@ -78,17 +78,17 @@ class QdrantVectorStore extends BaseVectorStoreProvider {
     filter?: object,
   ): Promise<VectorSearchResult[]> {
     try {
-      const response = await this.client.search(collection, {
-        vector,
+      const response = await this.client.query(collection, {
+        query: vector,
         limit: topK,
         filter: filter as any,
         with_payload: true,
       });
 
-      return response.map((point: any) => ({
+      return response.points.map((point: any) => ({
         id: String(point.id),
         score: point.score,
-        payload: point.payload ?? {},
+        payload: (point.payload as object) ?? {},
       }));
     } catch (error) {
       throw new VectorStoreError(

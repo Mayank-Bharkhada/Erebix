@@ -10,6 +10,9 @@ import { JobName } from "@/services/queue/shared/types/types";
 // BASE
 import BaseJob from "../../modules/jobs/base.job";
 
+// JOBS
+import AgentJob from "@/services/ai/modules/agent/job.agent";
+
 // UTILS
 import { Logger } from "@/shared/utils/logger.util";
 
@@ -23,7 +26,9 @@ class JobRegistry {
 
   constructor(name: JobName) {
     switch (name) {
-      // Register concrete job classes here as they are added
+      case "agent-task":
+        this.job = new AgentJob();
+        break;
       default:
         Logger.info(`Unknown job name: ${name}`);
         break;

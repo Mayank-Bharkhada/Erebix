@@ -1,0 +1,50 @@
+// AGENT JOB FILE
+
+/*----------------------------------
+- IMPORTS
+----------------------------------*/
+
+// BASE JOB
+import BaseJob from "@/services/queue/modules/jobs/base.job";
+
+// AGENT SERVICE
+import AgentService from "@/services/ai/modules/agent/service.agent";
+
+// TASK SERVICE
+import TaskService from "@/services/ai/modules/agent/modules/tasks/service.tasks";
+
+/*----------------------------------
+- TYPES
+----------------------------------*/
+
+type AgentJobConfig = {
+  taskId: string;
+  userId: string;
+  prompt: string;
+};
+
+/*----------------------------------
+- AGENT JOB
+----------------------------------*/
+
+// AgentJob — processes persistent agent tasks via BullMQ
+class AgentJob extends BaseJob {
+  constructor() {
+    super("agent-task");
+  }
+
+  async process(configs: object): Promise<void> {
+    const { taskId, userId, prompt } = configs as AgentJobConfig;
+
+    // Run the task through the agent graph
+    await AgentService.runTask(taskId, userId, prompt);
+
+    // Check if the monitoring condition is met
+    const task = await TaskService.getById(taskId, userId);
+    if (task?.status === "completed") {
+      // Condition met — task will be marked condition_met by the service
+    }
+  }
+}
+
+export default AgentJob;

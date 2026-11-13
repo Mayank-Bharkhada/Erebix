@@ -7,9 +7,6 @@
 // MONGOOSE
 import { HydratedDocument, Types } from "mongoose";
 
-// ZOD
-import { z } from "zod";
-
 /*----------------------------------
 - TYPES
 ----------------------------------*/
@@ -58,20 +55,3 @@ export type ICredentialAuditEntryData = {
 };
 
 export type ICredentialAuditEntry = HydratedDocument<ICredentialAuditEntryData>;
-
-/*----------------------------------
-- ZOD SCHEMAS
-----------------------------------*/
-
-export const createCredentialSchema = z.object({
-  platform: z.string().min(1, "platform is required"),
-  label: z.string().min(1, "label is required"),
-  value: z.string().min(1, "value is required"),
-});
-
-export const updateCredentialSchema = z.object({
-  value: z.string().min(1, "value is required"),
-});
-
-export type CreateCredentialInput = z.infer<typeof createCredentialSchema>;
-export type UpdateCredentialInput = z.infer<typeof updateCredentialSchema>;

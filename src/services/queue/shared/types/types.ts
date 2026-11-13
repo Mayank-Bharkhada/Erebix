@@ -11,7 +11,7 @@ import { Job, JobsOptions } from "bullmq";
 - TYPES
 ----------------------------------*/
 
-export type QueueName = "vivid" | "seatgeek" | "skybox" | "match" | "log";
+export type QueueName = "vivid" | "seatgeek" | "skybox" | "match" | "log" | "agent";
 
 export type JobName =
   // VIVID
@@ -27,7 +27,9 @@ export type JobName =
   | "matchVenues"
   | "matchEvents"
   // LOG
-  | "log";
+  | "log"
+  // AGENT
+  | "agent-task";
 
 export type JobRegistryOptions = {
   name: QueueName;

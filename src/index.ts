@@ -19,6 +19,14 @@ import initSeed from "@/seeds/init.seed";
 import initQueue from "@/services/queue/init.queue";
 import { getBullServerAdapter } from "@/shared/heplers/queue.helper";
 
+// AI PROVIDERS — auto-registers LLM, Embeddings, VectorStore providers at import time
+import "@/services/ai/modules/providers/llm/implementations/openrouter.llm";
+import "@/services/ai/modules/providers/embeddings/implementations/ollama.embeddings";
+import "@/services/ai/modules/providers/vectorstore/implementations/qdrant.vectorstore";
+
+// BROWSER POOL
+import BrowserPoolService from "@/services/browser/modules/pool/service.pool";
+
 
 /*----------------------------------
 - VARIABLES
@@ -91,6 +99,9 @@ async function startServer() {
 
     // Init Job Queue
     const allQueues = await initQueue();
+
+    // Browser pool service initialises on first use (lazy init via factory)
+    Logger.info(`Browser engine configured: ${envConfigs.browser.engine}, pool size: ${envConfigs.browser.poolSize}`);
 
     // Add Bull MQ Adaptar
     const bullServerAdapter = getBullServerAdapter(allQueues);

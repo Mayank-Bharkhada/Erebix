@@ -16,6 +16,12 @@ import { userSchema } from "@/services/auth/modules/users/model.users";
 import { tokenSchema } from "@/services/auth/modules/tokens/model.tokens";
 import { queueSchema } from "@/services/queue/modules/queues/model.queues";
 import { jobSchema } from "@/services/queue/modules/jobs/model.jobs";
+import { credentialSchema } from "@/services/credentials/modules/vault/model.credential";
+import { auditLogSchema } from "@/services/credentials/modules/vault/model.auditlog";
+import { taskMemorySchema } from "@/services/ai/modules/knowledge/memory/task/model.taskmemory";
+import { bypassMemorySchema } from "@/services/ai/modules/knowledge/memory/bypass/model.bypassmemory";
+import { outputFilterSchema } from "@/services/ai/modules/knowledge/filters/output/model.outputfilter";
+import { taskSchema } from "@/services/ai/modules/agent/modules/tasks/model.tasks";
 
 // UTILS
 import { Logger } from "@/shared/utils/logger.util";
@@ -43,6 +49,12 @@ const connect = async () => {
   connections["auth"].model("Role", roleSchema);
   connections["auth"].model("User", userSchema);
   connections["auth"].model("Token", tokenSchema);
+  connections["auth"].model("Credential", credentialSchema);
+  connections["auth"].model("CredentialAuditLog", auditLogSchema);
+  connections["auth"].model("TaskMemory", taskMemorySchema);
+  connections["auth"].model("BypassMemory", bypassMemorySchema);
+  connections["auth"].model("OutputFilter", outputFilterSchema);
+  connections["auth"].model("AgentTask", taskSchema);
   connections["queue"].model("Queue", queueSchema);
   connections["queue"].model("Job", jobSchema);
 };

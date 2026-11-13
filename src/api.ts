@@ -16,6 +16,8 @@ import { authMiddleware } from "@/services/auth/middleware.auth";
 // ROUTERS
 import authRouter from "@/services/auth/router.auth";
 import tokenRouter from "@/services/auth/modules/tokens/router.tokens";
+import agentRouter from "@/services/ai/modules/agent/router.agent";
+import credentialsRouter from "@/services/credentials/router.credentials";
 
 /*----------------------------------
 - ROUTER
@@ -38,5 +40,11 @@ apiRouter.use("/auth", authRouter);
 
 // Tokens — requires authenticated user
 apiRouter.use("/tokens", authMiddleware("user"), tokenRouter);
+
+// Agent — requires authenticated user
+apiRouter.use("/agent", agentRouter);
+
+// Credentials — requires authenticated user
+apiRouter.use("/credentials", credentialsRouter);
 
 export default apiRouter;
