@@ -32,7 +32,10 @@ describe("VaultModule", () => {
   // Property 7: tampered encryptedValue always throws
   it("throws on tampered encryptedValue", () => {
     const payload = VaultModule.encrypt("sensitive-data");
-    const tampered = { ...payload, encryptedValue: "00" + payload.encryptedValue.slice(2) };
+    // Flip the last byte of the ciphertext to guarantee a change
+    const lastChar = payload.encryptedValue.slice(-1);
+    const flippedChar = lastChar === "0" ? "1" : "0";
+    const tampered = { ...payload, encryptedValue: payload.encryptedValue.slice(0, -1) + flippedChar };
     expect(() => VaultModule.decrypt(tampered)).toThrow();
   });
 

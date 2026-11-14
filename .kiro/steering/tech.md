@@ -27,18 +27,25 @@
 | Security | Helmet, CORS |
 | Cloud | AWS SDK |
 | Process management | PM2 |
-| Property-based testing | `fast-check` *(to be installed)* |
+| Property-based testing | `fast-check` *(future — unit tests currently use Vitest built-in assertions)* |
 
 ## Pluggable Provider Pattern
 
 All external AI providers (LLM, embeddings, vector store) and CAPTCHA solvers follow the same pattern:
 
-1. Define a TypeScript interface (e.g. `ILLMProvider`, `IVectorStoreProvider`)
-2. Implement the interface per provider — provider owns its own connection/config
-3. Register in a registry class (`LLMRegistry.register('openrouter', new OpenRouterLLM())`)
-4. Resolve by name from env config at runtime — no core logic changes to swap providers
+1. Define contract types in `types.{type}.ts` (use `type`, not `interface`)
+2. Define an abstract base class in `base.{type}.ts` — implementations extend it
+3. Implement per provider in `implementations/{name}.{type}.ts` — provider owns its own connection/config
+4. Register in a registry class (`LLMRegistry.register('openrouter', new OpenRouterLLM())`)
+5. `resolve()` always throws on unknown name — never returns `undefined`
+6. Resolve by name from env config at runtime — no core logic changes to swap providers
 
-**Key rule**: provider implementations never rely on a shared config singleton. Each implementation reads from `envConfig` shared namespaces only (e.g. `QdrantVectorStore` reads `envConfig.providers.vectorStore.url` and `envConfig.providers.vectorStore.collection` — there is no `qdrant.config.ts`).
+**Key rule**: provider implementations never rely on a shared config singleton. Each implementation reads from `envConfig` shared namespaces only (e.g. `QdrantVectorStore` reads `envConfig.providers.vectorStore.url`, `envConfig.providers.vectorStore.collection`, and `envConfig.providers.vectorStore.apiKey` — there is no `qdrant.config.ts`).
+
+**Qdrant-specific notes** (learned during integration testing):
+- `QdrantClient` requires `checkCompatibility: false` when behind a reverse proxy (nginx, Qdrant Cloud)
+- Point IDs must be UUIDs or unsigned integers — arbitrary strings like `"test-id-1"` are rejected with HTTP 400
+- The `apiKey` option forces `https: true` by default — when using HTTP with an API key, pass `https: false` explicitly
 
 ## Environment Configuration
 
@@ -64,6 +71,7 @@ BROWSER_POOL_SIZE=5
 DEFAULT_VECTOR_STORE_PROVIDER=qdrant
 DEFAULT_VECTOR_STORE_URL=http://localhost:6333
 DEFAULT_VECTOR_STORE_COLLECTION=agent_knowledge
+DEFAULT_VECTOR_STORE_API_KEY=             # optional, required for Qdrant Cloud / auth-enabled instances
 
 # Credentials vault
 CREDENTIAL_ENCRYPTION_KEY=      # 64-char hex string (32 bytes), required
@@ -109,6 +117,47 @@ npm run check:cycles
 
 # Clean dist
 npm run clean
+
+# Tests (Vitest)
+npm test                    # run all tests once
+npm run test:watch          # watch mode
+npm run test:coverage       # with coverage report
+npm run test:unit           # unit tests only (no external services needed)
+npm run test:integration     # integration tests only (requires MongoDB, OpenRouter, Ollama, Qdrant)
 ```
 
-> No test runner is configured yet (`npm test` exits with an error). Property-based tests use `fast-check` and will require a test runner to be set up.
+## Testing
+
+- **Test runner**: Vitest 5 + `@vitest/coverage-v8`
+- **Config**: `vitest.config.ts` — resolves `@/` alias via `resolve.alias`
+- **Setup**: `tests/setup.ts` — loads `.env` via `dotenv`, overrides only test-specific values (DB names, ports, collection names)
+- **Test files**: `tests/unit/` (no external services) and `tests/integration/` (require running services)
+- **TypeScript config for tests**: `tsconfig.test.json` — extends `tsconfig.json` with `rootDir: "."`, `types: ["vitest/globals"]`
+
+### Test structure
+```
+tests/
+├── setup.ts                    — loads .env, overrides test-only env vars
+├── tsconfig.json               — extends tsconfig.test.json for editor support
+├── unit/
+│   ├── vault.test.ts
+│   ├── registry.test.ts
+│   ├── analyser.test.ts
+│   ├── agent-state.test.ts
+│   ├── bypass-memory.test.ts
+│   ├── fingerprint.test.ts
+│   └── proxy.test.ts
+└── integration/
+    ├── llm-provider.test.ts
+    ├── embeddings-provider.test.ts
+    ├── vectorstore.test.ts
+    └── credentials-service.test.ts
+```
+
+### Integration test prerequisites
+| Test | Service required |
+|------|-----------------|
+| `llm-provider.test.ts` | OpenRouter API key in `.env` (`DEFAULT_LLM_API_KEY`) |
+| `embeddings-provider.test.ts` | Ollama reachable at `DEFAULT_EMBEDDINGS_URL` |
+| `vectorstore.test.ts` | Qdrant reachable at `DEFAULT_VECTOR_STORE_URL` with `DEFAULT_VECTOR_STORE_API_KEY` |
+| `credentials-service.test.ts` | MongoDB at `AUTH_DATABASE_URL` |
