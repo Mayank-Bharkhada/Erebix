@@ -45,6 +45,13 @@ class QdrantVectorStore extends BaseVectorStoreProvider {
     super();
     this.client = new QdrantClient({
       url: envConfig.providers.vectorStore.url,
+      checkCompatibility: false,
+      // https must be explicitly false when using HTTP with an API key
+      // (the client defaults to https:true whenever apiKey is set)
+      https: envConfig.providers.vectorStore.url.startsWith("https"),
+      ...(envConfig.providers.vectorStore.apiKey
+        ? { apiKey: envConfig.providers.vectorStore.apiKey }
+        : {}),
     });
   }
 

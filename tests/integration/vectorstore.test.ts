@@ -14,7 +14,11 @@ describe("QdrantVectorStore — integration", { timeout: 30000 }, () => {
   let store: Awaited<ReturnType<
     typeof import("@/services/ai/modules/providers/vectorstore/registry.vectorstore")["default"]["resolve"]
   >>;
-  const client = new QdrantClient({ url: "http://localhost:6333" });
+  const client = new QdrantClient({
+    url: "https://8b9a0f7a-7265-45b8-9c73-6925398978a5.sa-east-1-0.aws.cloud.qdrant.io",
+    apiKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIiwic3ViamVjdCI6ImFwaS1rZXk6NTlhNTg2MGMtODBjYi00OGMyLWI1N2ItNTgwMjE2MDllNjgwIn0.z2SecCZQ4xwlCFvNSCFR3r8D9B7osW5NhtkB1qDxKb0",
+    checkCompatibility: false,
+  });
 
   beforeAll(async () => {
     // Create a test collection
@@ -41,12 +45,12 @@ describe("QdrantVectorStore — integration", { timeout: 30000 }, () => {
 
   it("upsert() inserts a point without throwing", async () => {
     await expect(
-      store.upsert(TEST_COLLECTION, "test-id-1", [0.1, 0.2, 0.3, 0.4], { tag: "unit-test" }),
+      store.upsert(TEST_COLLECTION, "550e8400-e29b-41d4-a716-446655440001", [0.1, 0.2, 0.3, 0.4], { tag: "unit-test" }),
     ).resolves.not.toThrow();
   });
 
   it("search() returns results after upserting", async () => {
-    await store.upsert(TEST_COLLECTION, "test-id-2", [0.9, 0.8, 0.7, 0.6], { tag: "search-test" });
+    await store.upsert(TEST_COLLECTION, "550e8400-e29b-41d4-a716-446655440002", [0.9, 0.8, 0.7, 0.6], { tag: "search-test" });
     const results = await store.search(TEST_COLLECTION, [0.9, 0.8, 0.7, 0.6], 1);
     expect(results.length).toBeGreaterThan(0);
     expect(results[0]).toHaveProperty("id");
@@ -55,8 +59,8 @@ describe("QdrantVectorStore — integration", { timeout: 30000 }, () => {
   });
 
   it("delete() removes the point without throwing", async () => {
-    await store.upsert(TEST_COLLECTION, "test-id-delete", [0.5, 0.5, 0.5, 0.5], {});
-    await expect(store.delete(TEST_COLLECTION, "test-id-delete")).resolves.not.toThrow();
+    await store.upsert(TEST_COLLECTION, "550e8400-e29b-41d4-a716-446655440003", [0.5, 0.5, 0.5, 0.5], {});
+    await expect(store.delete(TEST_COLLECTION, "550e8400-e29b-41d4-a716-446655440003")).resolves.not.toThrow();
   });
 
   // Property 5: all Qdrant errors are wrapped as VectorStoreError

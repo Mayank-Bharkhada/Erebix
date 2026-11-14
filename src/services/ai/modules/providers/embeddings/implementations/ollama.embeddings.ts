@@ -22,7 +22,12 @@ import { EmbeddingsOptions } from "../types.embeddings";
 ----------------------------------*/
 
 class OllamaEmbeddings extends BaseEmbeddingsProvider {
-  private client = axiosConfig({ baseURL: envConfig.providers.embeddings.url });
+  private client = axiosConfig({
+    baseURL: envConfig.providers.embeddings.url,
+    headers: envConfig.providers.embeddings.apiKey
+      ? { Authorization: `Bearer ${envConfig.providers.embeddings.apiKey}` } as any
+      : undefined,
+  });
 
   private get model(): string {
     return envConfig.providers.embeddings.model;

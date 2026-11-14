@@ -64,6 +64,7 @@ const envSchema = z.object({
   DEFAULT_VECTOR_STORE_PROVIDER: z.string().nonempty().default("qdrant"),
   DEFAULT_VECTOR_STORE_URL: z.string().nonempty(),
   DEFAULT_VECTOR_STORE_COLLECTION: z.string().nonempty(),
+  DEFAULT_VECTOR_STORE_API_KEY: z.string().optional(),
 
   // CREDENTIALS VAULT
   // Must be a non-empty hex string of at least 64 chars (32 bytes for AES-256)
@@ -176,6 +177,7 @@ const envConfig = {
       provider: envVars.DEFAULT_VECTOR_STORE_PROVIDER,
       url: envVars.DEFAULT_VECTOR_STORE_URL,
       collection: envVars.DEFAULT_VECTOR_STORE_COLLECTION,
+      apiKey: envVars.DEFAULT_VECTOR_STORE_API_KEY,
     },
   },
   agent: {
