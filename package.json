@@ -1,5 +1,5 @@
 {
-  "name": "phantom",
+  "name": "erebix",
   "version": "1.0.0",
   "description": "Autonomous web agent platform — stealth browsing, AI planning, persistent task execution",
   "main": "index.js",

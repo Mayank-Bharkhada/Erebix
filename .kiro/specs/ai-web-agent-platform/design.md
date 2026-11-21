@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Phantom** is an autonomous web agent platform built on top of the existing Express/BullMQ/MongoDB stack. Users submit natural language tasks; a LangGraph-powered agent plans and executes them through a real browser, returning results immediately (on-demand) or running persistently on a schedule until a condition is met (monitoring). The platform adds three new services — `ai`, `browser`, and `credentials` — to the existing `src/services/` directory, reusing all existing infrastructure (auth middleware, ResponseHandler, RequestHandler, BullMQ queues, Redis configs) without modification.
+**Erebix** is an autonomous web agent platform built on top of the existing Express/BullMQ/MongoDB stack. Users submit natural language tasks; a LangGraph-powered agent plans and executes them through a real browser, returning results immediately (on-demand) or running persistently on a schedule until a condition is met (monitoring). The platform adds three new services — `ai`, `browser`, and `credentials` — to the existing `src/services/` directory, reusing all existing infrastructure (auth middleware, ResponseHandler, RequestHandler, BullMQ queues, Redis configs) without modification.
 
 The design is fully pluggable at every external boundary: LLM providers, embedding providers, vector stores, browser engines, CAPTCHA solvers, and notification channels all follow the same abstract base class + registry pattern already established in the project. Swapping or adding any provider requires only extending the base class and registering it — no changes to core logic.
 
@@ -212,89 +212,112 @@ src/
     │   └── modules/
     │       ├── providers/
     │       │   ├── llm/
-    │       │   │   ├── types.llm.ts
-    │       │   │   ├── base.llm.ts
-    │       │   │   ├── registry.llm.ts
+    │       │   │   ├── contract/
+    │       │   │   │   ├── types.llm.ts
+    │       │   │   │   ├── base.llm.ts
+    │       │   │   │   └── registry.llm.ts
     │       │   │   └── implementations/
     │       │   │       └── openrouter.llm.ts
     │       │   ├── embeddings/
-    │       │   │   ├── types.embeddings.ts
-    │       │   │   ├── base.embeddings.ts
-    │       │   │   ├── registry.embeddings.ts
+    │       │   │   ├── contract/
+    │       │   │   │   ├── types.embeddings.ts
+    │       │   │   │   ├── base.embeddings.ts
+    │       │   │   │   └── registry.embeddings.ts
     │       │   │   └── implementations/
     │       │   │       └── ollama.embeddings.ts
     │       │   └── vectorstore/
-    │       │       ├── types.vectorstore.ts
-    │       │       ├── base.vectorstore.ts
-    │       │       ├── registry.vectorstore.ts
+    │       │       ├── contract/
+    │       │       │   ├── types.vectorstore.ts
+    │       │       │   ├── base.vectorstore.ts
+    │       │       │   └── registry.vectorstore.ts
     │       │       └── implementations/
     │       │           └── qdrant.vectorstore.ts
     │       │
     │       ├── knowledge/
-    │       │   ├── service.knowledge.ts
+    │       │   ├── domain/
+    │       │   │   └── service.knowledge.ts
     │       │   ├── memory/
     │       │   │   ├── task/
-    │       │   │   │   ├── model.taskmemory.ts
-    │       │   │   │   └── service.taskmemory.ts
+    │       │   │   │   └── domain/
+    │       │   │   │       ├── model.taskmemory.ts
+    │       │   │   │       └── service.taskmemory.ts
     │       │   │   └── bypass/
-    │       │   │       ├── model.bypassmemory.ts
-    │       │   │       └── service.bypassmemory.ts
+    │       │   │       └── domain/
+    │       │   │           ├── model.bypassmemory.ts
+    │       │   │           └── service.bypassmemory.ts
     │       │   └── filters/output/
-    │       │       ├── model.outputfilter.ts
-    │       │       └── service.outputfilter.ts
+    │       │       └── domain/
+    │       │           ├── model.outputfilter.ts
+    │       │           └── service.outputfilter.ts
     │       │
     │       └── agent/
-    │           ├── router.agent.ts
-    │           ├── controller.agent.ts
-    │           ├── schema.agent.ts
-    │           ├── service.agent.ts
-    │           ├── graph.agent.ts
-    │           ├── state.agent.ts
+    │           ├── api/
+    │           │   ├── router.agent.ts
+    │           │   ├── controller.agent.ts
+    │           │   └── schema.agent.ts
+    │           ├── domain/
+    │           │   ├── service.agent.ts
+    │           │   ├── graph.agent.ts
+    │           │   ├── state.agent.ts
+    │           │   └── job.agent.ts
     │           └── modules/
     │               ├── planner/
-    │               │   └── service.planner.ts
+    │               │   └── domain/
+    │               │       └── service.planner.ts
     │               ├── analyser/
-    │               │   └── service.analyser.ts
+    │               │   └── domain/
+    │               │       └── service.analyser.ts
     │               └── tasks/
-    │                   ├── model.tasks.ts
-    │                   └── service.tasks.ts
+    │                   └── domain/
+    │                       ├── model.tasks.ts
+    │                       └── service.tasks.ts
     │
     ├── browser/
-    │   ├── service.browser.ts
+    │   ├── domain/
+    │   │   └── service.browser.ts
     │   ├── shared/types/types.browser.ts
     │   └── modules/
     │       ├── engines/
-    │       │   ├── types.engine.ts
-    │       │   ├── base.engine.ts
-    │       │   ├── firefox.engine.ts
-    │       │   └── chromium.engine.ts
+    │       │   ├── contract/
+    │       │   │   ├── types.engine.ts
+    │       │   │   ├── base.engine.ts
+    │       │   │   └── factory.engine.ts
+    │       │   └── implementations/
+    │       │       ├── firefox.engine.ts
+    │       │       └── chromium.engine.ts
+    │       ├── captcha/
+    │       │   └── contract/
+    │       │       ├── types.captcha.ts
+    │       │       ├── base.captcha.ts
+    │       │       └── registry.captcha.ts
     │       ├── pool/
-    │       │   └── service.pool.ts
+    │       │   └── domain/service.pool.ts
     │       ├── session/
-    │       │   └── service.session.ts
+    │       │   └── domain/service.session.ts
     │       ├── fingerprint/
-    │       │   └── service.fingerprint.ts
+    │       │   └── domain/service.fingerprint.ts
     │       ├── proxy/
-    │       │   └── service.proxy.ts
+    │       │   └── domain/service.proxy.ts
     │       ├── network/
-    │       │   └── service.network.ts
+    │       │   └── domain/service.network.ts
     │       ├── scraper/
-    │       │   └── service.scraper.ts
-    │       ├── search/
-    │       │   └── service.search.ts
-    │       └── captcha/
-    │           ├── types.captcha.ts
-    │           ├── base.captcha.ts
-    │           └── registry.captcha.ts
+    │       │   └── domain/service.scraper.ts
+    │       └── search/
+    │           └── domain/service.search.ts
     │
     └── credentials/
-        ├── router.credentials.ts
-        ├── controller.credentials.ts
-        ├── schema.credentials.ts
-        ├── service.credentials.ts
+        ├── api/
+        │   ├── router.credentials.ts
+        │   ├── controller.credentials.ts
+        │   └── schema.credentials.ts
+        ├── domain/
+        │   └── service.credentials.ts
         ├── shared/types/types.credentials.ts
         └── modules/vault/
-            └── service.vault.ts
+            └── domain/
+                ├── model.credential.ts
+                ├── model.auditlog.ts
+                └── service.vault.ts
 ```
 
 ---

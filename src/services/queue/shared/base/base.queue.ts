@@ -1,4 +1,4 @@
-// BASE QUEUE FILE
+﻿// BASE QUEUE FILE
 
 /*----------------------------------
 - IMPORTS
@@ -11,10 +11,10 @@ import { Queue, Worker, Job } from "bullmq";
 import { redisQueue } from "@/configs/redis.config";
 
 // SERVICES
-import { JobService } from "@/services/queue/modules/jobs/service.jobs";
+import { JobService } from "@/services/queue/modules/jobs/domain/service.jobs";
 
 // PACKAGES
-import JobRegistry from "@/services/queue/modules/jobs/registry.job";
+import JobRegistry from "@/services/queue/modules/jobs/contract/registry.job";
 
 // TYPES
 import { addJobOptions, JobName, upsertJobOptions } from "../types/types";

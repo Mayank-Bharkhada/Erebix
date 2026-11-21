@@ -7,8 +7,8 @@ dotenv.config();
 // Override only test-specific values so we don't touch real data
 process.env.NODE_ENV = "test";
 process.env.PORT = "3001";
-process.env.AUTH_DATABASE_URL = "mongodb://127.0.0.1:27017/phantom-test";
-process.env.QUEUE_DATABASE_URL = "mongodb://127.0.0.1:27017/phantom-queue-test";
+process.env.AUTH_DATABASE_URL = "mongodb://127.0.0.1:27017/erebix-test";
+process.env.QUEUE_DATABASE_URL = "mongodb://127.0.0.1:27017/erebix-queue-test";
 process.env.REDIS_LOCAL_DB = "9";
 process.env.REDIS_QUEUE_DB = "10";
 process.env.REDIS_CLOUD_DB = "11";

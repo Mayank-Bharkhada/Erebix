@@ -53,10 +53,10 @@
 - [x] 4.1 Create `src/services/browser/modules/engines/types.engine.ts` and `base.engine.ts` — `IBrowserEngine` and `IBrowserContext` types + abstract base classes
   - Requirements: 4.1.1, 4.1.2
 
-- [x] 4.2 Create `src/services/browser/modules/engines/firefox.engine.ts` — `FirefoxEngine` extends `BaseBrowserEngine` using `camoufox-js`; applies fingerprint at C++ level; wraps errors as `BrowserEngineError`
+- [x] 4.2 Create `src/services/browser/modules/engines/implementations/firefox.engine.ts` — `FirefoxEngine` extends `BaseBrowserEngine` using `camoufox-js`; applies fingerprint at C++ level; wraps errors as `BrowserEngineError`
   - Requirements: 4.1.3, 4.1.7
 
-- [x] 4.3 Create `src/services/browser/modules/engines/chromium.engine.ts` — `ChromiumEngine` extends `BaseBrowserEngine` using `playwright-extra` + `puppeteer-extra-plugin-stealth`
+- [x] 4.3 Create `src/services/browser/modules/engines/implementations/chromium.engine.ts` — `ChromiumEngine` extends `BaseBrowserEngine` using `playwright-extra` + `puppeteer-extra-plugin-stealth`
   - Requirements: 4.1.4
 
 - [x] 4.4 Create engine factory that reads `envConfig.browser.engine` and returns the correct `BaseBrowserEngine` implementation; ensure both engines accept identical `EngineOptions`

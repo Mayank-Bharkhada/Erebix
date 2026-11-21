@@ -1,4 +1,4 @@
-// DB CONFIG FILE
+﻿// DB CONFIG FILE
 
 /*----------------------------------
 - IMPORTS
@@ -11,17 +11,17 @@ import mongoose from "mongoose";
 import { connections, DB_MAP } from "@/shared/constants/db.constant";
 
 // SCHEMAS
-import { roleSchema } from "@/services/auth/modules/roles/model.role";
-import { userSchema } from "@/services/auth/modules/users/model.users";
-import { tokenSchema } from "@/services/auth/modules/tokens/model.tokens";
-import { queueSchema } from "@/services/queue/modules/queues/model.queues";
-import { jobSchema } from "@/services/queue/modules/jobs/model.jobs";
-import { credentialSchema } from "@/services/credentials/modules/vault/model.credential";
-import { auditLogSchema } from "@/services/credentials/modules/vault/model.auditlog";
-import { taskMemorySchema } from "@/services/ai/modules/knowledge/memory/task/model.taskmemory";
-import { bypassMemorySchema } from "@/services/ai/modules/knowledge/memory/bypass/model.bypassmemory";
-import { outputFilterSchema } from "@/services/ai/modules/knowledge/filters/output/model.outputfilter";
-import { taskSchema } from "@/services/ai/modules/agent/modules/tasks/model.tasks";
+import { roleSchema } from "@/services/auth/modules/roles/domain/model.role";
+import { userSchema } from "@/services/auth/modules/users/domain/model.users";
+import { tokenSchema } from "@/services/auth/modules/tokens/domain/model.tokens";
+import { queueSchema } from "@/services/queue/modules/queues/domain/model.queues";
+import { jobSchema } from "@/services/queue/modules/jobs/domain/model.jobs";
+import { credentialSchema } from "@/services/credentials/modules/vault/domain/model.credential";
+import { auditLogSchema } from "@/services/credentials/modules/vault/domain/model.auditlog";
+import { taskMemorySchema } from "@/services/ai/modules/knowledge/memory/task/domain/model.taskmemory";
+import { bypassMemorySchema } from "@/services/ai/modules/knowledge/memory/bypass/domain/model.bypassmemory";
+import { outputFilterSchema } from "@/services/ai/modules/knowledge/filters/output/domain/model.outputfilter";
+import { taskSchema } from "@/services/ai/modules/agent/modules/tasks/domain/model.tasks";
 
 // UTILS
 import { Logger } from "@/shared/utils/logger.util";

@@ -1,4 +1,4 @@
-// QUEUE SEED FILE
+﻿// QUEUE SEED FILE
 
 /*----------------------------------
 - IMPORTS
@@ -14,8 +14,8 @@ import { connections } from "@/shared/constants/db.constant";
 import { Logger } from "@/shared/utils/logger.util";
 
 // TYPES
-import { IQueueData } from "@/services/queue/modules/queues/types.queues";
-import { IJobData } from "@/services/queue/modules/jobs/types.jobs";
+import { IQueueData } from "@/services/queue/modules/queues/contract/types.queues";
+import { IJobData } from "@/services/queue/modules/jobs/contract/types.jobs";
 
 /*----------------------------------
 - SEED

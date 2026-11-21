@@ -1,11 +1,11 @@
-// FREQUENCY HELPER FILE
+﻿// FREQUENCY HELPER FILE
 
 /*----------------------------------
 - IMPORTS
 ----------------------------------*/
 
 // TYPES
-import { IFrequencyConfig } from "@/services/queue/modules/jobs/types.jobs";
+import { IFrequencyConfig } from "@/services/queue/modules/jobs/contract/types.jobs";
 
 /*----------------------------------
 - TYPES

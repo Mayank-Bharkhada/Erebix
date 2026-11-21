@@ -1,11 +1,11 @@
-// INIT QUEUE FILE
+﻿// INIT QUEUE FILE
 
 /*----------------------------------
 - IMPORTS
 ----------------------------------*/
 
 // SERVICES
-import { QueueService } from "@/services/queue/modules/queues/service.queues";
+import { QueueService } from "@/services/queue/modules/queues/domain/service.queues";
 
 // UTILS
 import { Logger } from "@/shared/utils/logger.util";
@@ -15,7 +15,7 @@ import QueueRegistry from "./shared/base/registry.queue";
 import BaseQueue from "./shared/base/base.queue";
 
 // TYPES
-import { IJobData } from "@/services/queue/modules/jobs/types.jobs";
+import { IJobData } from "@/services/queue/modules/jobs/contract/types.jobs";
 
 /*----------------------------------
 - INIT

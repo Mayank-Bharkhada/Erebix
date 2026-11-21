@@ -1,4 +1,4 @@
-// SERVER FILE
+﻿// SERVER FILE
 
 /*----------------------------------
 - IMPORTS
@@ -25,7 +25,7 @@ import "@/services/ai/modules/providers/embeddings/implementations/ollama.embedd
 import "@/services/ai/modules/providers/vectorstore/implementations/qdrant.vectorstore";
 
 // BROWSER POOL
-import BrowserPoolService from "@/services/browser/modules/pool/service.pool";
+import BrowserPoolService from "@/services/browser/modules/pool/domain/service.pool";
 
 
 /*----------------------------------

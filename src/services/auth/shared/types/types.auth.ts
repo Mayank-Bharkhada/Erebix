@@ -1,4 +1,4 @@
-// AUTH TYPES FILE
+﻿// AUTH TYPES FILE
 
 /*----------------------------------
 - IMPORTS
@@ -14,7 +14,7 @@ import { HydratedDocument, Types } from "mongoose";
 import { z } from "zod";
 
 // SCHEMA
-import { signInSchema } from "@/services/auth/schema.auth";
+import { signInSchema } from "@/services/auth/api/schema.auth";
 
 /*----------------------------------
 - TYPES

@@ -1,4 +1,4 @@
-// API ROUTER FILE
+﻿// API ROUTER FILE
 
 /*----------------------------------
 - IMPORTS
@@ -11,13 +11,13 @@ import { Router } from "express";
 import { ResponseHandler } from "@/shared/handlers/response.handler";
 
 // MIDDLEWARES
-import { authMiddleware } from "@/services/auth/middleware.auth";
+import { authMiddleware } from "@/services/auth/api/middleware.auth";
 
 // ROUTERS
-import authRouter from "@/services/auth/router.auth";
-import tokenRouter from "@/services/auth/modules/tokens/router.tokens";
-import agentRouter from "@/services/ai/modules/agent/router.agent";
-import credentialsRouter from "@/services/credentials/router.credentials";
+import authRouter from "@/services/auth/api/router.auth";
+import tokenRouter from "@/services/auth/modules/tokens/api/router.tokens";
+import agentRouter from "@/services/ai/modules/agent/api/router.agent";
+import credentialsRouter from "@/services/credentials/api/router.credentials";
 
 /*----------------------------------
 - ROUTER

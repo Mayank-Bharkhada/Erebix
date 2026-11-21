@@ -129,52 +129,67 @@ src/
     │   │   │   └── vectorstore/     — vector store interface + implementations
     │   │   │
     │   │   ├── knowledge/           — memory layer (uses providers)
-    │   │   │   ├── service.knowledge.ts
+    │   │   │   ├── domain/
+    │   │   │   │   └── service.knowledge.ts
     │   │   │   ├── memory/
-    │   │   │   │   ├── task/        — learned execution paths per task type
-    │   │   │   │   └── bypass/      — learned defense techniques per domain/tool
+    │   │   │   │   ├── task/domain/   — learned execution paths per task type
+    │   │   │   │   └── bypass/domain/ — learned defense techniques per domain/tool
     │   │   │   └── filters/
-    │   │   │       └── output/      — learned noise patterns per tool/context
+    │   │   │       └── output/domain/ — learned noise patterns per tool/context
     │   │   │
     │   │   └── agent/               — general purpose agent (uses providers + knowledge)
-    │   │       ├── router.agent.ts
-    │   │       ├── controller.agent.ts
-    │   │       ├── schema.agent.ts
-    │   │       ├── service.agent.ts
-    │   │       ├── graph.agent.ts   — full LangGraph definition, all nodes + edges
-    │   │       ├── state.agent.ts   — AgentState type
+    │   │       ├── api/
+    │   │       │   ├── router.agent.ts
+    │   │       │   ├── controller.agent.ts
+    │   │       │   └── schema.agent.ts
+    │   │       ├── domain/
+    │   │       │   ├── service.agent.ts
+    │   │       │   ├── graph.agent.ts   — full LangGraph definition, all nodes + edges
+    │   │       │   ├── state.agent.ts   — AgentState type
+    │   │       │   └── job.agent.ts
     │   │       └── modules/
-    │   │           ├── planner/
-    │   │           ├── analyser/
-    │   │           └── tasks/
+    │   │           ├── planner/domain/
+    │   │           ├── analyser/domain/
+    │   │           └── tasks/domain/
     │   └── shared/
     │       └── types/types.ai.ts
     │
     ├── browser/                     — web execution tool
-    │   ├── service.browser.ts
+    │   ├── domain/
+    │   │   └── service.browser.ts
     │   ├── modules/
     │   │   ├── engines/             — pluggable browser engines (user selects)
-    │   │   │   ├── interface.engine.ts   — common interface both engines implement
-    │   │   │   ├── firefox.engine.ts     — Camoufox (Firefox + Juggler, C++ spoofing)
-    │   │   │   └── chromium.engine.ts    — Playwright Chromium + stealth plugin
-    │   │   ├── pool/
-    │   │   ├── session/
-    │   │   ├── fingerprint/
-    │   │   ├── proxy/
-    │   │   ├── network/
-    │   │   ├── scraper/
-    │   │   ├── search/
-    │   │   └── captcha/
+    │   │   │   ├── contract/
+    │   │   │   │   ├── types.engine.ts       — engine/context contract types
+    │   │   │   │   ├── base.engine.ts        — BaseBrowserEngine abstract class
+    │   │   │   │   └── factory.engine.ts     — resolves engine from envConfig.browser.engine
+    │   │   │   └── implementations/
+    │   │   │       ├── firefox.engine.ts     — Camoufox (Firefox + Juggler, C++ spoofing)
+    │   │   │       └── chromium.engine.ts    — Playwright Chromium + stealth plugin
+    │   │   ├── captcha/
+    │   │   │   └── contract/
+    │   │   │       ├── types.captcha.ts
+    │   │   │       ├── base.captcha.ts
+    │   │   │       └── registry.captcha.ts
+    │   │   ├── pool/domain/
+    │   │   ├── session/domain/
+    │   │   ├── fingerprint/domain/
+    │   │   ├── proxy/domain/
+    │   │   ├── network/domain/
+    │   │   ├── scraper/domain/
+    │   │   └── search/domain/
     │   └── shared/
     │       └── types/types.browser.ts
     │
     └── credentials/                 — standalone credential vault
-        ├── router.credentials.ts
-        ├── controller.credentials.ts
-        ├── schema.credentials.ts
-        ├── service.credentials.ts
+        ├── api/
+        │   ├── router.credentials.ts
+        │   ├── controller.credentials.ts
+        │   └── schema.credentials.ts
+        ├── domain/
+        │   └── service.credentials.ts
         ├── modules/
-        │   └── vault/
+        │   └── vault/domain/
         └── shared/
             └── types/types.credentials.ts
 ```

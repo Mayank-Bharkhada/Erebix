@@ -1,4 +1,4 @@
-// QDRANT VECTOR STORE PROVIDER
+﻿// QDRANT VECTOR STORE PROVIDER
 
 /*----------------------------------
 - IMPORTS
@@ -14,13 +14,13 @@ import envConfig from "@/configs/env.config";
 import { Logger } from "@/shared/utils/logger.util";
 
 // BASE
-import BaseVectorStoreProvider from "../base.vectorstore";
+import BaseVectorStoreProvider from "../contract/base.vectorstore";
 
 // REGISTRY
-import VectorStoreRegistry from "../registry.vectorstore";
+import VectorStoreRegistry from "../contract/registry.vectorstore";
 
 // TYPES
-import { VectorSearchResult } from "../types.vectorstore";
+import { VectorSearchResult } from "../contract/types.vectorstore";
 
 /*----------------------------------
 - ERROR

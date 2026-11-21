@@ -31,12 +31,12 @@
 
 ## Pluggable Provider Pattern
 
-All external AI providers (LLM, embeddings, vector store) and CAPTCHA solvers follow the same pattern:
+All external AI providers (LLM, embeddings, vector store), CAPTCHA solvers, and browser engines follow the same pattern:
 
 1. Define contract types in `types.{type}.ts` (use `type`, not `interface`)
 2. Define an abstract base class in `base.{type}.ts` — implementations extend it
 3. Implement per provider in `implementations/{name}.{type}.ts` — provider owns its own connection/config
-4. Register in a registry class (`LLMRegistry.register('openrouter', new OpenRouterLLM())`)
+4. Register in a registry class (`LLMRegistry.register('openrouter', new OpenRouterLLM())`); browser engines resolve via `factory.engine.ts` (`getBrowserEngine()`) instead of a registry
 5. `resolve()` always throws on unknown name — never returns `undefined`
 6. Resolve by name from env config at runtime — no core logic changes to swap providers
 

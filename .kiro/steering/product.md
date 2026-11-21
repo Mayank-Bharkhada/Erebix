@@ -1,6 +1,6 @@
 # Product
 
-**Phantom** is an autonomous web agent platform. Users submit natural language tasks; the agent plans and executes them through a real browser, returning results immediately (on-demand) or running persistently on a schedule until a condition is met (monitoring).
+**Erebix** is an autonomous web agent platform. Users submit natural language tasks; the agent plans and executes them through a real browser, returning results immediately (on-demand) or running persistently on a schedule until a condition is met (monitoring).
 
 ## Core Capabilities
 

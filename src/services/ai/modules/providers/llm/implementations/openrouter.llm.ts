@@ -1,24 +1,24 @@
-// OPENROUTER LLM PROVIDER
+﻿// OPENROUTER LLM PROVIDER
 
 /*----------------------------------
 - IMPORTS
 ----------------------------------*/
 
 // ZOD
-import { ZodSchema } from "zod";
+import { z, ZodSchema } from "zod";
 
 // CONFIGS
 import { axiosConfig } from "@/configs/axios.config";
 import envConfig from "@/configs/env.config";
 
 // BASE
-import BaseLLMProvider from "../base.llm";
+import BaseLLMProvider from "../contract/base.llm";
 
 // REGISTRY
-import LLMRegistry from "../registry.llm";
+import LLMRegistry from "../contract/registry.llm";
 
 // TYPES
-import { LLMOptions } from "../types.llm";
+import { LLMOptions } from "../contract/types.llm";
 
 /*----------------------------------
 - CONFIG
@@ -64,18 +64,30 @@ class OpenRouterLLM extends BaseLLMProvider {
     schema: ZodSchema<T>,
     options?: LLMOptions,
   ): Promise<T> {
+    // Build a schema hint to guide the LLM's JSON output
+    let schemaHint = "";
+    try {
+      schemaHint = JSON.stringify(z.toJSONSchema(schema), null, 2);
+    } catch {
+      // z.toJSONSchema may not exist in all Zod versions — skip hint
+    }
+
     const systemPrompt = [
       options?.systemPrompt,
       "Respond with valid JSON only. Do not include markdown code fences.",
+      schemaHint ? `The JSON must match this schema:\n${schemaHint}` : "",
     ]
       .filter(Boolean)
       .join("\n");
 
     const raw = await this.generate(prompt, { ...options, systemPrompt });
 
+    // Strip markdown code fences if the LLM included them despite instructions
+    const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
+
     let parsed: unknown;
     try {
-      parsed = JSON.parse(raw);
+      parsed = JSON.parse(cleaned);
     } catch {
       throw new Error(`OpenRouterLLM: response is not valid JSON — ${raw}`);
     }

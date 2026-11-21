@@ -1,4 +1,4 @@
-// OLLAMA EMBEDDINGS PROVIDER
+﻿// OLLAMA EMBEDDINGS PROVIDER
 
 /*----------------------------------
 - IMPORTS
@@ -9,13 +9,13 @@ import { axiosConfig } from "@/configs/axios.config";
 import envConfig from "@/configs/env.config";
 
 // BASE
-import BaseEmbeddingsProvider from "../base.embeddings";
+import BaseEmbeddingsProvider from "../contract/base.embeddings";
 
 // REGISTRY
-import EmbeddingsRegistry from "../registry.embeddings";
+import EmbeddingsRegistry from "../contract/registry.embeddings";
 
 // TYPES
-import { EmbeddingsOptions } from "../types.embeddings";
+import { EmbeddingsOptions } from "../contract/types.embeddings";
 
 /*----------------------------------
 - CLASS
