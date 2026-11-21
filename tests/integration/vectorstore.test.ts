@@ -1,4 +1,4 @@
-// INTEGRATION TESTS — QdrantVectorStore
+﻿// INTEGRATION TESTS — QdrantVectorStore
 // Requires: Qdrant running locally on port 6333
 // docker run -p 6333:6333 qdrant/qdrant
 // Feature: ai-web-agent-platform
@@ -12,7 +12,7 @@ const VECTOR_SIZE = 4;
 
 describe("QdrantVectorStore — integration", { timeout: 30000 }, () => {
   let store: Awaited<ReturnType<
-    typeof import("@/services/ai/modules/providers/vectorstore/registry.vectorstore")["default"]["resolve"]
+    typeof import("@/services/ai/modules/providers/vectorstore/contract/registry.vectorstore")["default"]["resolve"]
   >>;
   const client = new QdrantClient({
     url: "https://8b9a0f7a-7265-45b8-9c73-6925398978a5.sa-east-1-0.aws.cloud.qdrant.io",
@@ -34,7 +34,7 @@ describe("QdrantVectorStore — integration", { timeout: 30000 }, () => {
       "@/services/ai/modules/providers/vectorstore/implementations/qdrant.vectorstore"
     );
     const { default: VectorStoreRegistry } = await import(
-      "@/services/ai/modules/providers/vectorstore/registry.vectorstore"
+      "@/services/ai/modules/providers/vectorstore/contract/registry.vectorstore"
     );
     store = VectorStoreRegistry.resolve("qdrant");
   });

@@ -1,8 +1,8 @@
-// UNIT TESTS — FingerprintService
+﻿// UNIT TESTS — FingerprintService
 // Feature: ai-web-agent-platform
 
 import { describe, it, expect } from "vitest";
-import FingerprintService from "@/services/browser/modules/fingerprint/service.fingerprint";
+import FingerprintService from "@/services/browser/modules/fingerprint/domain/service.fingerprint";
 
 const REQUIRED_FIELDS = [
   "userAgent",

@@ -1,4 +1,4 @@
-// INTEGRATION TESTS — Ollama Embeddings Provider
+﻿// INTEGRATION TESTS — Ollama Embeddings Provider
 // Requires: Ollama running locally with nomic-embed-text pulled
 // Feature: ai-web-agent-platform
 
@@ -6,7 +6,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 
 describe("OllamaEmbeddings — integration", { timeout: 30000 }, () => {
   let provider: Awaited<ReturnType<
-    typeof import("@/services/ai/modules/providers/embeddings/registry.embeddings")["default"]["resolve"]
+    typeof import("@/services/ai/modules/providers/embeddings/contract/registry.embeddings")["default"]["resolve"]
   >>;
 
   beforeAll(async () => {
@@ -14,7 +14,7 @@ describe("OllamaEmbeddings — integration", { timeout: 30000 }, () => {
       "@/services/ai/modules/providers/embeddings/implementations/ollama.embeddings"
     );
     const { default: EmbeddingsRegistry } = await import(
-      "@/services/ai/modules/providers/embeddings/registry.embeddings"
+      "@/services/ai/modules/providers/embeddings/contract/registry.embeddings"
     );
     provider = EmbeddingsRegistry.resolve("ollama");
   });

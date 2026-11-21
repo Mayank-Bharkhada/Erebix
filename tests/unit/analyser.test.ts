@@ -1,9 +1,9 @@
-// UNIT TESTS — Analyser routing + escalation logic
+﻿// UNIT TESTS — Analyser routing + escalation logic
 // Feature: ai-web-agent-platform
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { routeAfterAnalysis } from "@/services/ai/modules/agent/modules/analyser/service.analyser";
-import { createInitialState } from "@/services/ai/modules/agent/state.agent";
+import { routeAfterAnalysis } from "@/services/ai/modules/agent/modules/analyser/domain/service.analyser";
+import { createInitialState } from "@/services/ai/modules/agent/domain/state.agent";
 
 // routeAfterAnalysis is a pure function — no mocks needed
 describe("routeAfterAnalysis", () => {

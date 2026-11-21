@@ -1,8 +1,8 @@
-// UNIT TESTS — VaultModule (AES-256-GCM)
+﻿// UNIT TESTS — VaultModule (AES-256-GCM)
 // Feature: ai-web-agent-platform
 
 import { describe, it, expect } from "vitest";
-import VaultModule from "@/services/credentials/modules/vault/service.vault";
+import VaultModule from "@/services/credentials/modules/vault/domain/service.vault";
 
 describe("VaultModule", () => {
   // Property 6: encrypt/decrypt round-trip

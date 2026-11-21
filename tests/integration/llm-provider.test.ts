@@ -1,4 +1,4 @@
-// INTEGRATION TESTS — OpenRouter LLM Provider
+﻿// INTEGRATION TESTS — OpenRouter LLM Provider
 // Requires: DEFAULT_LLM_API_KEY set in .env
 // Feature: ai-web-agent-platform
 
@@ -7,13 +7,13 @@ import { z } from "zod";
 
 describe("OpenRouterLLM — integration", { timeout: 30000 }, () => {
   let provider: Awaited<ReturnType<
-    typeof import("@/services/ai/modules/providers/llm/registry.llm")["default"]["resolve"]
+    typeof import("@/services/ai/modules/providers/llm/contract/registry.llm")["default"]["resolve"]
   >>;
 
   beforeAll(async () => {
     await import("@/services/ai/modules/providers/llm/implementations/openrouter.llm");
     const { default: LLMRegistry } = await import(
-      "@/services/ai/modules/providers/llm/registry.llm"
+      "@/services/ai/modules/providers/llm/contract/registry.llm"
     );
     provider = LLMRegistry.resolve("openrouter");
   });

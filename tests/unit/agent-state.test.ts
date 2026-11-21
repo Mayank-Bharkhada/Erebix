@@ -1,8 +1,8 @@
-// UNIT TESTS — AgentState + createInitialState
+﻿// UNIT TESTS — AgentState + createInitialState
 // Feature: ai-web-agent-platform
 
 import { describe, it, expect } from "vitest";
-import { createInitialState } from "@/services/ai/modules/agent/state.agent";
+import { createInitialState } from "@/services/ai/modules/agent/domain/state.agent";
 
 describe("createInitialState", () => {
   // Property 30: fully initialised state — no undefined fields

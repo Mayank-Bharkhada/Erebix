@@ -1,13 +1,13 @@
-// INTEGRATION TESTS — CredentialsService
+﻿// INTEGRATION TESTS — CredentialsService
 // Requires: MongoDB running locally
 // Feature: ai-web-agent-platform
 
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import mongoose from "mongoose";
-import CredentialsService from "@/services/credentials/service.credentials";
+import CredentialsService from "@/services/credentials/domain/service.credentials";
 import { connections } from "@/shared/constants/db.constant";
-import { credentialSchema } from "@/services/credentials/modules/vault/model.credential";
-import { auditLogSchema } from "@/services/credentials/modules/vault/model.auditlog";
+import { credentialSchema } from "@/services/credentials/modules/vault/domain/model.credential";
+import { auditLogSchema } from "@/services/credentials/modules/vault/domain/model.auditlog";
 
 const TEST_USER = "test-user-creds-vitest";
 
