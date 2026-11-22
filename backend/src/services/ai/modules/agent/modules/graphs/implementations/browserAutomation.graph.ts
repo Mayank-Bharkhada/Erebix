@@ -1,5 +1,5 @@
-// RESEARCH GRAPH
-// For information-gathering tasks: search, scrape, synthesize
+// BROWSER AUTOMATION GRAPH
+// For tasks that require interacting with a website: navigate, click, fill, auth, scrape
 
 /*----------------------------------
 - IMPORTS
@@ -9,7 +9,13 @@
 import { StateGraph, START, END } from "@langchain/langgraph";
 
 // BASE
-import BaseGraph, { AgentGraphState } from "./base.graph";
+import BaseGraph from "@/services/ai/modules/agent/modules/graphs/contract/base.graph";
+
+// REGISTRY
+import GraphRegistry from "@/services/ai/modules/agent/modules/graphs/contract/registry.graph";
+
+// TYPES
+import { AgentGraphState } from "@/services/ai/modules/agent/modules/graphs/contract/types.graph";
 
 // STATE
 import { StateAnnotation } from "@/services/ai/modules/agent/domain/state.agent";
@@ -21,15 +27,17 @@ import envConfig from "@/configs/env.config";
 import plannerNode  from "@/services/ai/modules/agent/modules/planner/domain/service.planner";
 import analyserNode from "@/services/ai/modules/agent/modules/analyser/domain/service.analyser";
 import routerNode   from "@/services/ai/modules/agent/modules/nodes/router.node";
-import searchNode   from "@/services/ai/modules/agent/modules/nodes/search.node";
+import browserNode  from "@/services/ai/modules/agent/modules/nodes/browser.node";
 import scraperNode  from "@/services/ai/modules/agent/modules/nodes/scraper.node";
+import authNode     from "@/services/ai/modules/agent/modules/nodes/auth.node";
+import searchNode   from "@/services/ai/modules/agent/modules/nodes/search.node";
 import notifyNode   from "@/services/ai/modules/agent/modules/nodes/notify.node";
 
 /*----------------------------------
 - CLASS
 ----------------------------------*/
 
-class ResearchGraph extends BaseGraph {
+class BrowserAutomationGraph extends BaseGraph {
   // Reads analysisResult and routes to the next node, retries, replans, or ends
   private routeAfterAnalyser(state: AgentGraphState): string {
     if (state.analysisResult === "retry") {
@@ -52,8 +60,10 @@ class ResearchGraph extends BaseGraph {
     const graph = new StateGraph(StateAnnotation)
       .addNode("planner",  plannerNode.handler)
       .addNode("router",   routerNode.handler)
-      .addNode("search",   searchNode.handler)
+      .addNode("browser",  browserNode.handler)
       .addNode("scraper",  scraperNode.handler)
+      .addNode("auth",     authNode.handler)
+      .addNode("search",   searchNode.handler)
       .addNode("notify",   notifyNode.handler)
       .addNode("analyser", analyserNode.handler);
 
@@ -65,8 +75,10 @@ class ResearchGraph extends BaseGraph {
     graph.addConditionalEdges("router", (s) => this.routeFromRouter(s));
 
     // Every execution node → analyser
-    graph.addEdge("search",  "analyser");
+    graph.addEdge("browser", "analyser");
     graph.addEdge("scraper", "analyser");
+    graph.addEdge("auth",    "analyser");
+    graph.addEdge("search",  "analyser");
     graph.addEdge("notify",  "analyser");
 
     // analyser → router (next step / retry) | planner (replan) | END
@@ -76,4 +88,7 @@ class ResearchGraph extends BaseGraph {
   }
 }
 
-export default new ResearchGraph();
+const browserAutomationGraph = new BrowserAutomationGraph();
+GraphRegistry.register("browserAutomation", browserAutomationGraph);
+
+export default browserAutomationGraph;

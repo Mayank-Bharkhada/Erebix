@@ -7,14 +7,8 @@
 // LANGGRAPH
 import { CompiledStateGraph } from "@langchain/langgraph";
 
-// STATE
-import { StateAnnotation } from "@/services/ai/modules/agent/domain/state.agent";
-
-/*----------------------------------
-- TYPES
-----------------------------------*/
-
-export type AgentGraphState = typeof StateAnnotation.State;
+// TYPES
+import { AgentGraphState } from "./types.graph";
 
 /*----------------------------------
 - CLASS
