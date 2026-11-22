@@ -1,11 +1,11 @@
-﻿// PLANNER NODE SERVICE
+﻿// PLANNER NODE
 
 /*----------------------------------
 - IMPORTS
 ----------------------------------*/
 
-// LANGGRAPH
-import { StateGraph } from "@langchain/langgraph";
+// BASE
+import BaseNode, { NodeState, NodeResult } from "@/services/ai/modules/agent/modules/nodes/base.node";
 
 // PROVIDERS
 import LLMRegistry from "@/services/ai/modules/providers/llm/contract/registry.llm";
@@ -16,9 +16,6 @@ import KnowledgeService from "@/services/ai/modules/knowledge/domain/service.kno
 
 // CONFIGS
 import envConfig from "@/configs/env.config";
-
-// STATE
-import { StateAnnotation } from "@/services/ai/modules/agent/domain/state.agent";
 
 // SHARED AI TYPES
 import { TaskPlan } from "@/services/ai/shared/types/types.ai";
@@ -38,70 +35,60 @@ const TaskPlanSchema = z.object({
       params: z.record(z.string(), z.any()),
     }),
   ),
-  estimatedMode: z.enum(["on-demand", "persistent"]),
   condition: z.string().optional(),
-  interval: z.number().optional(),
 });
 
 /*----------------------------------
-- PLANNER NODE
+- CLASS
 ----------------------------------*/
 
-// plannerNode — knowledge cache check first, falls back to LLM structured generation
-async function plannerNode(state: typeof StateAnnotation.State): Promise<Partial<typeof StateAnnotation.State>> {
-  try {
-    // Check knowledge cache first
-    const embeddingsProvider = EmbeddingsRegistry.resolve(
-      envConfig.providers.embeddings.provider,
-    );
-    const promptVector = await embeddingsProvider.embed(state.prompt);
+// Checks knowledge cache first, falls back to LLM structured generation
+class PlannerNode extends BaseNode {
+  async execute(state: NodeState): Promise<NodeResult> {
+    try {
+      // Check knowledge cache first
+      const embeddingsProvider = EmbeddingsRegistry.resolve(envConfig.providers.embeddings.provider);
+      const promptVector = await embeddingsProvider.embed(state.prompt);
+      const similar = await KnowledgeService.searchTaskMemory(promptVector, state.userId, 0.92);
 
-    const similar = await KnowledgeService.searchTaskMemory(
-      promptVector,
-      state.userId,
-      0.92,
-    );
+      if (similar && similar.successRate > 0.7) {
+        return {
+          plan: {
+            steps: similar.executionPath.map((s) => ({ node: "browser" as const, action: s, params: {} })),
+          } as TaskPlan,
+          currentStepIndex: 0,
+          executionPath: [],
+          analysisResult: null,
+        };
+      }
 
-    // Cache hit — use the cached plan if success rate is good enough
-    if (similar && similar.successRate > 0.7) {
+      // Cache miss — call LLM for structured plan
+      const llmProvider = LLMRegistry.resolve(envConfig.providers.llm.provider);
+
+      const contextParts = [
+        `Task: ${state.prompt}`,
+        state.error ? `Prior error: ${state.error}` : "",
+        state.executionPath.length > 0 ? `Previous steps: ${state.executionPath.join(" → ")}` : "",
+        "Create an execution plan for this task. The plan is a JSON object with a 'steps' array.",
+        "Each step has: node (one of: browser, scraper, search, auth, notify), action (string), params (object).",
+        'Example: {"steps":[{"node":"search","action":"query","params":{"query":"best laptop prices India"}}]}',
+      ].filter(Boolean);
+
+      const plan = await llmProvider.generateStructured(contextParts.join("\n\n"), TaskPlanSchema);
+
       return {
-        plan: { steps: similar.executionPath.map((s) => ({ node: "browser" as const, action: s, params: {} })) } as TaskPlan,
+        plan,
+        currentStepIndex: 0,
         executionPath: [],
         analysisResult: null,
       };
+    } catch (error) {
+      return {
+        error: `PlannerNode failed: ${error instanceof Error ? error.message : String(error)}`,
+        analysisResult: "done",
+      };
     }
-
-    // Cache miss — call LLM for structured plan
-    const llmProvider = LLMRegistry.resolve(envConfig.providers.llm.provider);
-
-    // Build context with prior error if replanning
-    const contextParts = [
-      `Task: ${state.prompt}`,
-      state.error ? `Prior error: ${state.error}` : "",
-      state.executionPath.length > 0 ? `Previous steps: ${state.executionPath.join(" → ")}` : "",
-      "Create an execution plan for this task. The plan is a JSON object with a 'steps' array.",
-      "Each step has: node (one of: browser, scraper, search, auth, notify), action (string), params (object).",
-      "Also include estimatedMode ('on-demand' or 'persistent').",
-      'Example: {"steps":[{"node":"search","action":"query","params":{"query":"best laptop prices India"}}],"estimatedMode":"on-demand"}',
-    ].filter(Boolean);
-
-    const plan = await llmProvider.generateStructured(
-      contextParts.join("\n\n"),
-      TaskPlanSchema,
-    );
-
-    return {
-      plan,
-      executionPath: [],
-      analysisResult: null,
-    };
-  } catch (error) {
-    // LLM failure — set state.error, never return null plan with null error
-    return {
-      error: `Planner error: ${error instanceof Error ? error.message : String(error)}`,
-      analysisResult: "done", // trigger FAIL route
-    };
   }
 }
 
-export default plannerNode;
+export default new PlannerNode();

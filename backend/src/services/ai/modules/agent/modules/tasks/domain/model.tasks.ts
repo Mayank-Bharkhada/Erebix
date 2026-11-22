@@ -21,19 +21,15 @@ export type ITaskData = {
   _id?: Types.ObjectId;
   userId: string;
   prompt: string;
-  mode: "on-demand" | "persistent";
-  status: "planning" | "executing" | "completed" | "failed" | "monitoring" | "condition_met" | "cancelled";
+  status: "planning" | "executing" | "completed" | "failed" | "cancelled";
   plan: TaskPlan | null;
   executionPath: string[];
   result: any;
   error: string | null;
   retryCount: number;
   replanCount: number;
-  condition?: string;
-  interval?: number;
   bullJobId?: string;
   lastRunAt?: Date;
-  nextRunAt?: Date;
   networkLog: NetworkRequest[];
   createdAt: Date;
   updatedAt: Date;
@@ -47,10 +43,9 @@ export const taskSchema = new Schema<ITaskData>(
   {
     userId: { type: String, required: true, index: true },
     prompt: { type: String, required: true },
-    mode: { type: String, enum: ["on-demand", "persistent"], required: true },
     status: {
       type: String,
-      enum: ["planning", "executing", "completed", "failed", "monitoring", "condition_met", "cancelled"],
+      enum: ["planning", "executing", "completed", "failed", "cancelled"],
       default: "planning",
     },
     plan: { type: Schema.Types.Mixed, default: null },
@@ -59,11 +54,8 @@ export const taskSchema = new Schema<ITaskData>(
     error: { type: String, default: null },
     retryCount: { type: Number, default: 0 },
     replanCount: { type: Number, default: 0 },
-    condition: { type: String },
-    interval: { type: Number },
     bullJobId: { type: String },
     lastRunAt: { type: Date },
-    nextRunAt: { type: Date },
     networkLog: { type: Schema.Types.Mixed, default: [] },
   },
   { timestamps: true },

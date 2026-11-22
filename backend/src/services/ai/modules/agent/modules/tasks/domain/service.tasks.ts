@@ -19,15 +19,11 @@ class TaskService {
   async create(params: {
     userId: string;
     prompt: string;
-    mode: "on-demand" | "persistent";
-    condition?: string;
-    interval?: number;
   }): Promise<ITaskData> {
     const TaskModel = getTaskModel();
     const task = await TaskModel.create({
       userId: params.userId,
       prompt: params.prompt,
-      mode: params.mode,
       status: "planning",
       plan: null,
       executionPath: [],
@@ -35,8 +31,6 @@ class TaskService {
       error: null,
       retryCount: 0,
       replanCount: 0,
-      condition: params.condition,
-      interval: params.interval,
       networkLog: [],
     });
     return task;

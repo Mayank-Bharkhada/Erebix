@@ -26,7 +26,7 @@ import TaskService from "../modules/tasks/domain/service.tasks";
 ----------------------------------*/
 
 export default class AgentController {
-  // POST /agent/tasks — submit a task (on-demand or persistent)
+  // POST /agent/tasks — create a task record only
   createTask = RequestHandler.wrap(async (req: AuthenticatedRequest, res: Response) => {
     const validation = await createTaskSchema.safeParseAsync(req.body);
     if (!validation.success) {
@@ -34,29 +34,26 @@ export default class AgentController {
     }
 
     const userId = req.user!._id!.toString();
-    const { prompt, mode, condition, interval } = validation.data;
-
-    // Create the task
-    const task = await TaskService.create({ userId, prompt, mode, condition, interval });
-
-    // Run the task
-    if (mode === "on-demand") {
-      // Run synchronously — user waits for result
-      AgentService.runTask(task._id!.toString(), userId, prompt).catch(() => {
-        // Error already handled inside runTask
-      });
-    } else {
-      // Schedule as persistent task
-      await AgentService.scheduleTask(
-        task._id!.toString(),
-        userId,
-        prompt,
-        condition ?? "",
-        interval ?? 60000,
-      );
-    }
+    const task = await TaskService.create({ userId, prompt: validation.data.prompt });
 
     return ResponseHandler.created(res, "Task created successfully", task);
+  });
+
+  // POST /agent/tasks/:id/run — trigger execution of an existing task
+  runTask = RequestHandler.wrap(async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.user!._id!.toString();
+    const taskId = String(req.params.id);
+
+    const task = await TaskService.getById(taskId, userId);
+    if (!task) {
+      return ResponseHandler.notFound(res, "Task not found");
+    }
+
+    AgentService.runTask(taskId, userId, task.prompt).catch(() => {
+      // Error already handled inside runTask
+    });
+
+    return ResponseHandler.ok(res, "Task started successfully", { id: taskId });
   });
 
   // GET /agent/tasks — list user's tasks (paginated)

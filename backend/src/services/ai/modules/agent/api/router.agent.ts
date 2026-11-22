@@ -27,6 +27,12 @@ agentRouter.post(
   agentController.createTask,
 );
 
+agentRouter.post(
+  "/tasks/:id/run",
+  authMiddleware("user"),
+  agentController.runTask,
+);
+
 agentRouter.get(
   "/tasks",
   authMiddleware("user"),

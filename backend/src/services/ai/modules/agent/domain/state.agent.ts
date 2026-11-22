@@ -20,8 +20,8 @@ const StateAnnotation = Annotation.Root({
   userId: Annotation<string>({ reducer: (_, b) => b, default: () => "" }),
   prompt: Annotation<string>({ reducer: (_, b) => b, default: () => "" }),
   plan: Annotation<TaskPlan | null>({ reducer: (_, b) => b, default: () => null }),
-  mode: Annotation<"on-demand" | "persistent">({ reducer: (_, b) => b, default: () => "on-demand" }),
   currentNode: Annotation<string>({ reducer: (_, b) => b, default: () => "" }),
+  currentStepIndex: Annotation<number>({ reducer: (_, b) => b, default: () => 0 }),
   executionPath: Annotation<string[]>({
     reducer: (a, b) => [...a, ...b],
     default: () => [],
@@ -58,15 +58,14 @@ export function createInitialState(
   taskId: string,
   userId: string,
   prompt: string,
-  mode: "on-demand" | "persistent",
 ): typeof StateAnnotation.State {
   return {
     taskId,
     userId,
     prompt,
     plan: null,
-    mode,
     currentNode: "",
+    currentStepIndex: 0,
     executionPath: [],
     browserSessionId: null,
     networkLog: [],

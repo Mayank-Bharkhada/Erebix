@@ -11,12 +11,9 @@ import { z } from "zod";
 - SCHEMAS
 ----------------------------------*/
 
-// POST /agent/tasks — submit a task (on-demand or persistent)
+// POST /agent/tasks — create a task record
 export const createTaskSchema = z.object({
   prompt: z.string().min(1, "prompt is required"),
-  mode: z.enum(["on-demand", "persistent"]),
-  condition: z.string().optional(),
-  interval: z.number().min(1).optional(),
 });
 
 // GET /agent/tasks — pagination params

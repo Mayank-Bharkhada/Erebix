@@ -54,9 +54,7 @@ export type PlanStep = {
 // The full execution plan produced by the planner node
 export type TaskPlan = {
   steps: PlanStep[];
-  estimatedMode: "on-demand" | "persistent";
   condition?: string;
-  interval?: number;
 };
 
 // The agent state passed through the LangGraph
@@ -65,8 +63,8 @@ export type AgentState = {
   userId: string;
   prompt: string;
   plan: TaskPlan | null;
-  mode: "on-demand" | "persistent";
   currentNode: string;
+  currentStepIndex: number;
   executionPath: string[];
   browserSessionId: string | null;
   networkLog: NetworkRequest[];
