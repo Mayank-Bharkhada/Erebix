@@ -1,5 +1,8 @@
 # Editor
 .vscode/
 
-# # Claude Code OpenRouter launcher (may contain API key)
-# claude-openrouter.ps1
+# Claude Code OpenRouter launcher (may contain API key)
+claude-openrouter.ps1
+
+# Claude Code local settings (may contain personal tokens/permissions)
+.claude/settings.local.json

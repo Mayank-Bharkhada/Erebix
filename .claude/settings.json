@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install)",
+      "Bash(npm run build)",
+      "Bash(npm test)",
+      "Bash(npm run test:unit)",
+      "Bash(npm run test:integration)",
+      "Bash(npm run test:coverage)",
+      "Bash(npm run check:cycles)",
+      "Bash(npm run clean)",
+      "Bash(npm run dev)",
+      "Bash(git status)",
+      "Bash(git diff*)",
+      "Bash(git log*)"
+    ],
+    "deny": [
+      "Read(./backend/.env)",
+      "Edit(./backend/.env)",
+      "Write(./backend/.env)",
+      "Read(./claude-openrouter.ps1)",
+      "Edit(./claude-openrouter.ps1)",
+      "Write(./claude-openrouter.ps1)"
+    ]
+  }
+}
