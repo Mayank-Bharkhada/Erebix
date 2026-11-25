@@ -13,6 +13,8 @@ import { connections, DB_MAP } from "@/shared/constants/db.constant";
 // SCHEMAS
 import { roleSchema } from "@/services/auth/modules/roles/domain/model.role";
 import { userSchema } from "@/services/auth/modules/users/domain/model.users";
+import { organizationSchema } from "@/services/auth/modules/organizations/domain/model.organizations";
+import { membershipSchema } from "@/services/auth/modules/memberships/domain/model.memberships";
 import { tokenSchema } from "@/services/auth/modules/tokens/domain/model.tokens";
 import { queueSchema } from "@/services/queue/modules/queues/domain/model.queues";
 import { jobSchema } from "@/services/queue/modules/jobs/domain/model.jobs";
@@ -48,6 +50,8 @@ const connect = async () => {
   // Register models after all connections are ready
   connections["auth"].model("Role", roleSchema);
   connections["auth"].model("User", userSchema);
+  connections["auth"].model("Organization", organizationSchema);
+  connections["auth"].model("Membership", membershipSchema);
   connections["auth"].model("Token", tokenSchema);
   connections["auth"].model("Credential", credentialSchema);
   connections["auth"].model("CredentialAuditLog", auditLogSchema);

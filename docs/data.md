@@ -18,9 +18,13 @@ Connection names and URL sources: `shared/constants/db.constant.ts:17-22`.
 
 ## Auth collections
 
-- `User`: email/password (password `select:false`, hashed in pre-save hook), role reference; `auth/modules/users/domain/model.users.ts:32-48`.
-- `Role`: enum `owner | admin | user`; `auth/modules/roles/domain/model.role.ts:22-27`.
+- `User`: email/password (password `select:false`, hashed in pre-save hook), legacy global role reference (**preserved** for P1-02 membership backfill); `auth/modules/users/domain/model.users.ts:32-48`.
+- `Role`: enum `owner | admin | user`; `auth/modules/roles/domain/model.role.ts:22-27`. Legacy global role, not org-scoped.
 - `Token`: token model for the `/api/tokens` surface; `auth/modules/tokens/domain/model.tokens.ts`.
+- `Organization` *(P1-01)*: tenant/billing boundary — `name`, unique `slug`, `settings`, `quota`, `status` (`active|inactive`); `auth/modules/organizations/domain/model.organizations.ts`.
+- `Membership` *(P1-01)*: links User to Organization with org-scoped role `owner|admin|member|viewer`, `permissions[]`, `status`; unique `{orgId, userId}` and `{userId, status}` indexes; `auth/modules/memberships/domain/model.memberships.ts`. Types (`OrgRoleType`, `Permission`, `TenantContext`, `IOrganizationData`, `IMembershipData`) live in `auth/shared/types/types.auth.ts`. Models registered in `configs/db.config.ts:50-53`.
+
+**Phase 1 note:** the legacy global `User.role` and `Role` collection remain intact. They are the source for P1-02's Membership backfill and will be removed only in the later P1-11 cleanup release.
 
 ## Agent tasks
 

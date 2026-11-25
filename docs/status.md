@@ -1,12 +1,13 @@
 # Implementation status and known drift
 
-This file is the authority for "what actually works". `backend/docs/ai-automations/` and `.kiro/specs/` describe product intent and are partly stale. When code changes, update this file and the affected docs in this directory.
+This file is the authority for "what actually works". `backend/docs/ai-automations/` and `.kiro/specs/` describe product intent and are partly stale. When code changes, update this file and the affected docs in this directory. The confirmed future state is [target-architecture.md](./target-architecture.md) — do not treat it as implemented; use it to guide changes and to update this file as the implementation advances.
 
 Status legend: **Implemented** — present in source and wired into a live flow. **Partial** — code exists but incomplete/unwired/has known defects. **Planned** — described in vision/spec documents only.
 
 ## Implemented and wired
 
 - Express server, middleware stack, health endpoints, JWT sign-in/verify, role middleware (`src/app.ts`, `src/api.ts`, `src/services/auth/**`).
+- **Phase 1 P1-01:** Organization and Membership models + tenant types (`OrgRoleType`, `Permission`, `TenantContext`) registered on the `auth` connection; legacy global `User.role` deliberately preserved for P1-02 backfill (`auth/modules/{organizations,memberships}/domain/*`, `configs/db.config.ts:50-53`). Models exist only — no APIs or tenant middleware yet (P1-03/P1-04).
 - Agent task CRUD with explicit run endpoint; task records store plan/result/execution path/network log (`src/services/ai/modules/agent/api/**`, `.../tasks/domain/**`).
 - Two registered LangGraph graphs; browserAutomation is the one actually invoked (`.../graphs/implementations/**`).
 - Planner/analyser loop with configured retry/replan limits (escalation works: at the retry limit the analyser returns `replan` and the graph routes to planner); LLM-generated plans and results (`.../planner/**`, `.../analyser/**`).

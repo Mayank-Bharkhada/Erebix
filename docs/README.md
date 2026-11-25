@@ -2,7 +2,7 @@
 
 This directory is the tool-independent knowledge base for the project. Kiro, Claude Code, other AI agents, and humans use the same files. Do not create per-tool copies of this content.
 
-Source code is the primary source of truth. These docs describe the implementation as it exists; where behavior is aspirational it is explicitly marked **Planned** in [status.md](./status.md).
+Source code is the primary source of truth for **current** behavior. These docs describe the implementation as it exists; where behavior is aspirational it is explicitly marked **Planned** in [status.md](./status.md). The confirmed **target** design — multi-tenant dashboard/API platform with durable automation runs, authenticated workflows, recurring monitoring, and verified results — is in [target-architecture.md](./target-architecture.md).
 
 ## Governance (mandatory)
 
@@ -19,6 +19,8 @@ Source code is the primary source of truth. These docs describe the implementati
 | [configuration.md](./configuration.md) | Environment variables (names only), runtime config, deployment notes. |
 | [testing.md](./testing.md) | Test commands, coverage, prerequisites, known broken/stale tests. |
 | [status.md](./status.md) | Implemented / partial / planned matrix and known documentation drift. |
+| [target-architecture.md](./target-architecture.md) | Confirmed target design: tenancy, automation/versioning, execution, login, browser infra, scheduling, notifications, quotas, phased roadmap with status, dependencies and completion criteria, guardrails. |
+| [implementation-plan-phase1.md](./implementation-plan-phase1.md) | Approved Phase 1 task order, technical clarifications, and per-task documentation impact. |
 
 ## Ownership and update rules
 
