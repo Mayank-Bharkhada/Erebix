@@ -8,7 +8,7 @@
 import bcrypt from "bcrypt";
 
 // MONGOOSE
-import { Schema, Types, HydratedDocument } from "mongoose";
+import { Schema, HydratedDocument } from "mongoose";
 
 // CONNECTIONS
 import { connections } from "@/shared/constants/db.constant";
@@ -30,7 +30,6 @@ export const userSchema = new Schema<IUserData>(
       trim: true,
     },
     password: { type: String, required: true, select: false },
-    role: { type: Schema.Types.ObjectId, ref: "Role", required: true },
   },
   { timestamps: true }
 );
@@ -40,12 +39,6 @@ userSchema.pre<HydratedDocument<IUserData>>("save", async function () {
     this.password = await bcrypt.hash(this.password, 12);
   }
 
-  if (!this.role) {
-    // Access model via connection at runtime — safe after db.connect()
-    const RoleModel = connections["auth"].model("Role");
-    const userRole = await RoleModel.findOne({ type: "user" });
-    if (userRole) this.role = userRole._id as Types.ObjectId;
-  }
 });
 
 userSchema.methods.comparePassword = async function (plain: string) {

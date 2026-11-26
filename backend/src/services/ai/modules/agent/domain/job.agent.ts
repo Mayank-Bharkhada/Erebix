@@ -1,4 +1,4 @@
-﻿// AGENT JOB FILE
+// AGENT JOB FILE
 
 /*----------------------------------
 - IMPORTS
@@ -19,6 +19,7 @@ import TaskService from "@/services/ai/modules/agent/modules/tasks/domain/servic
 
 type AgentJobConfig = {
   taskId: string;
+  orgId: string;
   userId: string;
   prompt: string;
 };
@@ -34,13 +35,13 @@ class AgentJob extends BaseJob {
   }
 
   async process(configs: object): Promise<void> {
-    const { taskId, userId, prompt } = configs as AgentJobConfig;
+    const { taskId, orgId, userId, prompt } = configs as AgentJobConfig;
 
     // Run the task through the agent graph
-    await AgentService.runTask(taskId, userId, prompt);
+    await AgentService.runTask(taskId, orgId, userId, prompt);
 
     // Check if the monitoring condition is met
-    const task = await TaskService.getById(taskId, userId);
+    const task = await TaskService.getById(taskId, orgId, userId);
     if (task?.status === "completed") {
       // Condition met — task will be marked condition_met by the service
     }

@@ -75,6 +75,16 @@ export class ResponseHandler {
     return this.sendResponse(res, StatusCodes.NOT_FOUND, false, message, undefined, "NOT_FOUND", details);
   }
 
+  // 409 — resource conflict / quota exceeded
+  static conflict<T>(res: Response, message: string, details?: T): Response {
+    return this.sendResponse(res, StatusCodes.CONFLICT, false, message, undefined, "CONFLICT", details);
+  }
+
+  // 503 — required backing service unavailable (fail-closed)
+  static serviceUnavailable<T>(res: Response, message: string, details?: T): Response {
+    return this.sendResponse(res, StatusCodes.SERVICE_UNAVAILABLE, false, message, undefined, "SERVICE_UNAVAILABLE", details);
+  }
+
   // 500 — generic server error
   static error<T>(res: Response, message: string, details?: T): Response {
     return this.sendResponse(res, StatusCodes.INTERNAL_SERVER_ERROR, false, message, undefined, "ERROR", details);

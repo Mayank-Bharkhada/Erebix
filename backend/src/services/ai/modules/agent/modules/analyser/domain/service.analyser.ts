@@ -10,9 +10,6 @@ import BaseNode, { NodeState, NodeResult } from "@/services/ai/modules/agent/mod
 // PROVIDERS
 import LLMRegistry from "@/services/ai/modules/providers/llm/contract/registry.llm";
 
-// KNOWLEDGE
-import KnowledgeService from "@/services/ai/modules/knowledge/domain/service.knowledge";
-
 // CONFIGS
 import envConfig from "@/configs/env.config";
 
@@ -72,7 +69,8 @@ class AnalyserNode extends BaseNode {
         return { analysisResult: "replan", replanCount: state.replanCount + 1 };
       }
 
-      // Done — synthesize result and save task memory
+      // Done — synthesize result. Learning happens in RunRunner only after
+      // an outcome is verified (Phase 7).
       let result: any = null;
       if (state.searchResults.length > 0 || state.scrapedData.length > 0) {
         try {
@@ -88,12 +86,6 @@ class AnalyserNode extends BaseNode {
           Logger.warn(`AnalyserNode: failed to synthesize result, using raw data: ${err}`);
           result = state.searchResults.length > 0 ? state.searchResults : state.scrapedData;
         }
-      }
-
-      try {
-        await KnowledgeService.saveTaskMemory(state.userId, state.prompt, state.executionPath, 1.0);
-      } catch (err) {
-        Logger.warn(`AnalyserNode: failed to save task memory: ${err}`);
       }
 
       return { analysisResult: "done", result };

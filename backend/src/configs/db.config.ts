@@ -1,4 +1,4 @@
-﻿// DB CONFIG FILE
+// DB CONFIG FILE
 
 /*----------------------------------
 - IMPORTS
@@ -11,7 +11,6 @@ import mongoose from "mongoose";
 import { connections, DB_MAP } from "@/shared/constants/db.constant";
 
 // SCHEMAS
-import { roleSchema } from "@/services/auth/modules/roles/domain/model.role";
 import { userSchema } from "@/services/auth/modules/users/domain/model.users";
 import { organizationSchema } from "@/services/auth/modules/organizations/domain/model.organizations";
 import { membershipSchema } from "@/services/auth/modules/memberships/domain/model.memberships";
@@ -24,6 +23,10 @@ import { taskMemorySchema } from "@/services/ai/modules/knowledge/memory/task/do
 import { bypassMemorySchema } from "@/services/ai/modules/knowledge/memory/bypass/domain/model.bypassmemory";
 import { outputFilterSchema } from "@/services/ai/modules/knowledge/filters/output/domain/model.outputfilter";
 import { taskSchema } from "@/services/ai/modules/agent/modules/tasks/domain/model.tasks";
+import { verifiedPatternSchema } from "@/services/ai/modules/knowledge/memory/verified/domain/model.verifiedmemory";
+import { automationModels } from "@/services/automation/domain/models.automation";
+import { schedulingModels } from "@/services/scheduling/domain/models.scheduling";
+import { notificationModels } from "@/services/notifications/domain/models.notifications";
 
 // UTILS
 import { Logger } from "@/shared/utils/logger.util";
@@ -48,7 +51,6 @@ const connect = async () => {
   );
 
   // Register models after all connections are ready
-  connections["auth"].model("Role", roleSchema);
   connections["auth"].model("User", userSchema);
   connections["auth"].model("Organization", organizationSchema);
   connections["auth"].model("Membership", membershipSchema);
@@ -59,8 +61,44 @@ const connect = async () => {
   connections["auth"].model("BypassMemory", bypassMemorySchema);
   connections["auth"].model("OutputFilter", outputFilterSchema);
   connections["auth"].model("AgentTask", taskSchema);
+  connections["auth"].model("VerifiedPattern", verifiedPatternSchema);
+  for (const [name, schema] of Object.entries({
+    ...automationModels,
+    ...schedulingModels,
+    ...notificationModels,
+  })) {
+    connections["auth"].model(name, schema);
+  }
   connections["queue"].model("Queue", queueSchema);
   connections["queue"].model("Job", jobSchema);
+
+  // Keyless runs must not collide on `null`. A sparse compound index still
+  // indexes them (orgId is present), so migrate to a partial unique index
+  // filtered on idempotencyKey existing. createIndex is idempotent.
+  try {
+    const Run = connections["auth"].model("Run");
+    const indexes = await Run.collection.indexes();
+    const keyIndex = indexes.find(
+      (index) => index.key?.orgId === 1 && index.key?.idempotencyKey === 1,
+    );
+    const hasPartialFilter =
+      !!keyIndex?.partialFilterExpression &&
+      !!(keyIndex.partialFilterExpression as Record<string, unknown>).idempotencyKey;
+    if (keyIndex && (!hasPartialFilter || keyIndex.sparse)) {
+      await Run.collection.dropIndex(keyIndex.name!);
+      Logger.info("Dropped stale Run idempotency index for partial-index migration.");
+    }
+    await Run.collection.createIndex(
+      { orgId: 1, idempotencyKey: 1 },
+      {
+        unique: true,
+        partialFilterExpression: { idempotencyKey: { $exists: true } },
+        name: "orgId_1_idempotencyKey_1",
+      },
+    );
+  } catch (error) {
+    Logger.error("Failed to reconcile Run idempotency index:", error);
+  }
 };
 
 const disconnect = async () => {

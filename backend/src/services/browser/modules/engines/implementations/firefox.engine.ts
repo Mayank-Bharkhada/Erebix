@@ -72,8 +72,8 @@ class FirefoxBrowserContext extends BaseBrowserContext {
     await this.page.fill(selector, value);
   }
 
-  async evaluate<T>(fn: () => T): Promise<T> {
-    return await this.page.evaluate(fn);
+  async evaluate<T, A = undefined>(fn: (arg: A) => T, arg?: A): Promise<T> {
+    return await this.page.evaluate(fn as never, arg as never);
   }
 
   async screenshot(): Promise<Buffer> {

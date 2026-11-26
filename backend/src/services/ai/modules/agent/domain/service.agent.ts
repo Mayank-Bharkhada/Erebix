@@ -1,4 +1,4 @@
-﻿// AGENT SERVICE
+// AGENT SERVICE
 
 /*----------------------------------
 - IMPORTS
@@ -22,6 +22,7 @@ import { TaskPlan } from "@/services/ai/shared/types/types.ai";
 
 // UTILS
 import { Logger } from "@/shared/utils/logger.util";
+import BrowserService from "@/services/browser/domain/service.browser";
 
 /*----------------------------------
 - CLASS
@@ -42,18 +43,18 @@ class AgentService {
 
   // Run a task — the graph handles planning, routing, execution, analysis,
   // retry, and replan internally. Single invoke, no pre-flight calls.
-  async runTask(taskId: string, userId: string, prompt: string): Promise<void> {
-    await TaskService.updateStatus(taskId, userId, "executing");
+  async runTask(taskId: string, orgId: string, userId: string, prompt: string): Promise<void> {
+    await TaskService.updateStatus(taskId, orgId, userId, "executing");
 
     try {
-      const initialState = createInitialState(taskId, userId, prompt);
+      const initialState = createInitialState(taskId, userId, prompt, orgId);
 
       // browser-automation registers all node types — safe for any plan
       const graph = GraphRegistry.resolve("browserAutomation");
       const finalState = await graph.invoke(initialState);
 
       if (finalState.error) {
-        await TaskService.updateStatus(taskId, userId, "failed", {
+        await TaskService.updateStatus(taskId, orgId, userId, "failed", {
           error: finalState.error,
           result: finalState.result,
           executionPath: finalState.executionPath,
@@ -61,7 +62,7 @@ class AgentService {
           replanCount: finalState.replanCount,
         });
       } else {
-        await TaskService.updateStatus(taskId, userId, "completed", {
+        await TaskService.updateStatus(taskId, orgId, userId, "completed", {
           plan: finalState.plan as any,
           result: finalState.result,
           executionPath: finalState.executionPath,
@@ -72,15 +73,17 @@ class AgentService {
       }
     } catch (error) {
       Logger.error(`AgentService: runTask failed for task '${taskId}': ${error}`);
-      await TaskService.updateStatus(taskId, userId, "failed", {
+      await TaskService.updateStatus(taskId, orgId, userId, "failed", {
         error: `Agent error: ${error instanceof Error ? error.message : String(error)}`,
       });
+    } finally {
+      await BrowserService.releaseRunSessions(taskId, orgId, userId);
     }
   }
 
   // Cancel a task — sets status to cancelled
-  async cancelTask(taskId: string, userId: string): Promise<void> {
-    await TaskService.cancel(taskId, userId);
+  async cancelTask(taskId: string, orgId: string, userId: string): Promise<void> {
+    await TaskService.cancel(taskId, orgId, userId);
     Logger.info(`AgentService: task '${taskId}' cancelled`);
   }
 }

@@ -8,8 +8,8 @@
 import { Logger } from "@/shared/utils/logger.util";
 
 // SEEDS
-import seedRoles from "./role.seed";
 import seedUsers from "./user.seed";
+import seedTenants from "./tenant.seed";
 import seedProvider from "./provider.seed";
 import seedQueue from "./queue.seed";
 
@@ -20,8 +20,8 @@ import seedQueue from "./queue.seed";
 // Runs all seed functions in dependency order at startup
 const initSeed = async () => {
   try {
-    await seedRoles();
     await seedUsers();
+    await seedTenants();
     await seedProvider();
     await seedQueue();
 

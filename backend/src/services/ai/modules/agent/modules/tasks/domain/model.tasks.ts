@@ -19,6 +19,7 @@ import { TaskPlan, NetworkRequest } from "@/services/ai/shared/types/types.ai";
 
 export type ITaskData = {
   _id?: Types.ObjectId;
+  orgId: string;
   userId: string;
   prompt: string;
   status: "planning" | "executing" | "completed" | "failed" | "cancelled";
@@ -41,6 +42,7 @@ export type ITaskData = {
 
 export const taskSchema = new Schema<ITaskData>(
   {
+    orgId: { type: String, required: true, index: true },
     userId: { type: String, required: true, index: true },
     prompt: { type: String, required: true },
     status: {
@@ -60,6 +62,9 @@ export const taskSchema = new Schema<ITaskData>(
   },
   { timestamps: true },
 );
+
+// Tenant-scoped queries always include orgId (P1-06)
+taskSchema.index({ orgId: 1, userId: 1, createdAt: -1 });
 
 /*----------------------------------
 - MODEL

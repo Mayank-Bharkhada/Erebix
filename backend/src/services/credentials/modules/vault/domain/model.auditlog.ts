@@ -19,6 +19,7 @@ import { ICredentialAuditEntryData } from "@/services/credentials/shared/types/t
 
 export const auditLogSchema = new Schema<ICredentialAuditEntryData>(
   {
+    orgId: { type: String, required: true, index: true },
     credentialId: { type: String, required: true, index: true },
     userId: { type: String, required: true, index: true },
     taskId: { type: String, default: "" },

@@ -13,17 +13,36 @@ Approved implementation plan for Phase 1 of [target-architecture.md](./target-ar
 ## Task order
 
 1. **P1-01** — Tenant types + Organization/Membership models; User unchanged. **COMPLETE** — models and types registered; legacy `User.role` preserved; no behavior change.
-2. **P1-02** — Default org + membership backfill + verification; preserve legacy role.
-3. **P1-03** — JWT + sign-in + active-org selection in token/response.
-4. **P1-04** — Tenant context middleware + request typing.
-5. **P1-05** — `/auth/me` + `/auth/switch-org` endpoints (parallel after P1-04).
-6. **P1-06** — Org-scoped repositories/backfill for tasks, credentials, audit, sessions (parallel after P1-04; memory deferred).
-7. **P1-08** — RBAC permission matrix + route guards (parallel after P1-04).
-8. **P1-09** — Quota reservation leases (parallel after P1-04/P1-06).
-9. **P1-07** — Controller migration to `req.tenant` (after P1-06, P1-08).
-10. **P1-10** — Membership management endpoints + ownership invariants (after P1-08).
-11. **P1-12** — Isolation/permission/quota/ownership verification + compatibility tests.
-12. **P1-11** — Legacy global role cleanup — separate post-verification release, not part of initial Phase 1 sign-off.
+2. **P1-02** — Default org + membership backfill + verification; preserve legacy role. **COMPLETE** — idempotent startup seed (`seeds/tenant.seed.ts`) upserts the org by `DEFAULT_ORG_SLUG`/`DEFAULT_ORG_NAME` and backfills one active membership per user using the approved role mapping; pure mapping helpers unit-tested (`tests/unit/tenant-utils.test.ts`). No other collections scoped yet.
+3. **P1-03** — JWT + sign-in + active-org selection in token/response. **COMPLETE** — sign-in resolves the oldest active membership in an active org, returns sanitized user + org summary, issues `{id, orgId, orgSlug}` JWT (no role claims), malformed/expired JWTs now 403. Unit-tested. Explicit switch-org remains P1-05.
+4. **P1-04** — Tenant context middleware + request typing. **COMPLETE** — `tenantMiddleware` validates active membership/org from DB per request, enforces route permissions, sets `req.tenant`; wired into agent/credentials/tokens routes.
+5. **P1-05** — `/auth/me` + `/auth/switch-org` endpoints. **COMPLETE** — sanitized identity/available orgs and JWT reissue for an active target org.
+6. **P1-06** — Org-scoped repositories/backfill for tasks, credentials, audit, sessions. **COMPLETE** — `orgId` added to `AgentTask`/`Credential`/`CredentialAuditLog` (schemas + all service queries), backfilled at startup; `AgentState` and browser sessions carry `orgId`; controllers pass `req.tenant.orgId`. Memory deferred to Phase 7.
+7. **P1-08** — RBAC permission matrix + route guards. **COMPLETE** — canonical matrix + named route permission sets; matrix documented above and consistency-tested.
+8. **P1-09** — Quota reservation leases. **COMPLETE** — Lua-atomic admission via org-scoped ZSET + per-run lease keys, idempotent duplicate handling, once-only daily usage, heartbeat/release/janitor, fail-closed on Redis errors; wired into run endpoint. Reconciliation with authoritative Run state deferred to Phase 2.
+9. **P1-07** — Controller migration to `req.tenant`. **COMPLETE** — agent and credentials controllers pass `req.tenant.orgId` alongside `req.user._id`; auth `me`/`switch-org` remain identity-level and intentionally use `req.user`.
+10. **P1-10** — Membership management endpoints + ownership invariants. **COMPLETE** — `/api/organizations/members` CRUD + transfer; atomic last-owner protection via MongoDB transactions (replica set required).
+11. **P1-12** — Isolation/permission/quota/ownership verification + compatibility tests. **COMPLETE** — unit verification suite; full unit suite 76 passing, 9 pre-existing stale failures unchanged.
+12. **P1-11** — Legacy global role cleanup. **COMPLETE** — `User.role`, Role model/seed, and hierarchy checks removed; `tenantMiddleware` is sole authorization source.
+
+## RBAC permission matrix (P1-08)
+
+Canonical source: `backend/src/services/auth/api/constants.auth.ts` (`orgRolePermissions`) and `auth/modules/organizations/shared/utils/tenant.utils.ts` (`permissionsForRole`); a unit test asserts they stay identical. Route guards use `routePermissions` named sets.
+
+| Permission | owner | admin | member | viewer |
+|---|:---:|:---:|:---:|:---:|
+| `org:read` | ✓ | ✓ | ✓ | ✓ |
+| `org:manage` | ✓ | ✓ | — | — |
+| `org:transfer-ownership` | ✓ | — | — | — |
+| `member:read` | ✓ | ✓ | ✓ | ✓ |
+| `member:manage` | ✓ | ✓ | — | — |
+| `automation:read/write/publish` | ✓ | ✓ | ✓ | read only |
+| `run:read/create/cancel` | ✓ | ✓ | ✓ | read only |
+| `credential:read/write` | ✓ | ✓ | ✓ | — |
+| `evidence:read` | ✓ | ✓ | ✓ | ✓ |
+| `notification:read` | ✓ | ✓ | ✓ | ✓ |
+
+`tenantMiddleware([...])` checks the **active membership's** `permissions[]` from MongoDB per request — JWT role claims are never trusted.
 
 ## Technical clarifications (approved)
 

@@ -1,4 +1,4 @@
-﻿// TOKENS ROUTER FILE
+// TOKENS ROUTER FILE
 
 /*----------------------------------
 - IMPORTS
@@ -21,6 +21,6 @@ const tokenRouter = Router();
 const tokenController = new TokenController();
 
 // Protected — requires valid user token
-tokenRouter.get("/verifyAuth", authMiddleware("user"), tokenController.verifyToken);
+tokenRouter.get("/verifyAuth", authMiddleware(), tokenController.verifyToken);
 
 export default tokenRouter;

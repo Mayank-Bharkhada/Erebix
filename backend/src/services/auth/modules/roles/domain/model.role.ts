@@ -1,39 +1,6 @@
-// ROLES MODEL FILE
+// ROLE MODEL FILE — DEPRECATED (P1-11)
 
-/*----------------------------------
-- IMPORTS
-----------------------------------*/
-
-// MONGOOSE
-import mongoose from "mongoose";
-
-// CONNECTIONS
-import { connections } from "@/shared/constants/db.constant";
-
-// TYPES
-import { IRoleData } from "@/services/auth/shared/types/types.auth";
-
-/*----------------------------------
-- SCHEMA
-----------------------------------*/
-
-export const roleSchema = new mongoose.Schema<IRoleData>(
-  {
-    type: {
-      type: String,
-      required: true,
-      unique: true,
-      enum: ["owner", "admin", "user"],
-    },
-    description: { type: String },
-  },
-  { timestamps: true },
-);
-
-/*----------------------------------
-- MODEL
-----------------------------------*/
-
-// Lazy getter — connection is available after db.connect()
-const getRoleModel = () => connections["auth"].model<IRoleData>("Role", roleSchema);
-export default getRoleModel;
+// The legacy global Role collection is no longer registered on the auth
+// connection and no code imports this module. Retained as a historical marker
+// until the file can be deleted in a later cleanup release.
+export {};

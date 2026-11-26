@@ -1,4 +1,4 @@
-﻿// CREDENTIALS ROUTER FILE
+// CREDENTIALS ROUTER FILE
 
 /*----------------------------------
 - IMPORTS
@@ -11,7 +11,11 @@ import { Router } from "express";
 import CredentialsController from "./controller.credentials";
 
 // MIDDLEWARES
-import { authMiddleware } from "@/services/auth/api/middleware.auth";
+import {
+  authMiddleware,
+  tenantMiddleware,
+} from "@/services/auth/api/middleware.auth";
+import { routePermissions } from "@/services/auth/api/constants.auth";
 
 /*----------------------------------
 - ROUTER
@@ -20,28 +24,32 @@ import { authMiddleware } from "@/services/auth/api/middleware.auth";
 const credentialsRouter = Router();
 const credentialsController = new CredentialsController();
 
-// All credential routes require authentication
+// All credential routes require authentication + an active-org membership.
 credentialsRouter.post(
   "/",
-  authMiddleware("user"),
+  authMiddleware(),
+  tenantMiddleware(routePermissions.credentialWrite),
   credentialsController.create,
 );
 
 credentialsRouter.get(
   "/",
-  authMiddleware("user"),
+  authMiddleware(),
+  tenantMiddleware(routePermissions.credentialRead),
   credentialsController.list,
 );
 
 credentialsRouter.put(
   "/:id",
-  authMiddleware("user"),
+  authMiddleware(),
+  tenantMiddleware(routePermissions.credentialWrite),
   credentialsController.update,
 );
 
 credentialsRouter.delete(
   "/:id",
-  authMiddleware("user"),
+  authMiddleware(),
+  tenantMiddleware(routePermissions.credentialWrite),
   credentialsController.revoke,
 );
 

@@ -23,27 +23,28 @@ class ScraperNode extends BaseNode {
       : "example.com";
 
     try {
-      const { session, context } = await BrowserService.acquireSession(domain, state.userId);
+      const { session, context } = await BrowserService.acquireSession(
+        domain, state.orgId, state.userId,
+        { runId: state.taskId, reuseSessionId: state.browserSessionId },
+      );
 
-      try {
-        const text = await context.evaluate(() => document.body.innerText);
-        const links = await context.evaluate(() =>
-          Array.from(document.querySelectorAll("a[href]")).map((a) => ({
-            href: (a as HTMLAnchorElement).href,
-            text: (a as HTMLAnchorElement).textContent?.trim() ?? "",
-          })),
-        );
+      const text = await context.evaluate(() => document.body.innerText);
+      const links = await context.evaluate(() =>
+        Array.from(document.querySelectorAll("a[href]")).map((a) => ({
+          href: (a as HTMLAnchorElement).href,
+          text: (a as HTMLAnchorElement).textContent?.trim() ?? "",
+        })),
+      );
 
-        return {
-          executionPath: ["scraper:extract"],
-          scrapedData: [{ text, links }],
-          currentNode: "scraper",
-          currentStepIndex: state.currentStepIndex + 1,
-          analysisResult: null,
-        };
-      } finally {
-        await BrowserService.releaseSession(session.id, state.userId);
-      }
+      return {
+        executionPath: ["scraper:extract"],
+        scrapedData: [{ text, links }],
+        browserSessionId: session.id,
+        currentNode: "scraper",
+        currentStepIndex: state.currentStepIndex + 1,
+        analysisResult: null,
+      };
+      // Contexts are released once by RunRunner after the graph finishes.
     } catch (error) {
       return {
         error: `ScraperNode failed: ${error instanceof Error ? error.message : String(error)}`,

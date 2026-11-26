@@ -10,6 +10,7 @@ import { credentialSchema } from "@/services/credentials/modules/vault/domain/mo
 import { auditLogSchema } from "@/services/credentials/modules/vault/domain/model.auditlog";
 
 const TEST_USER = "test-user-creds-vitest";
+const TEST_ORG = "507f1f77bcf86cd799439012";
 
 describe("CredentialsService — integration", { timeout: 30000 }, () => {
   let service: CredentialsService;
@@ -30,7 +31,7 @@ describe("CredentialsService — integration", { timeout: 30000 }, () => {
   });
 
   it("create() encrypts and stores — plaintext never returned in metadata", async () => {
-    const meta = await service.create(TEST_USER, {
+    const meta = await service.create(TEST_ORG, TEST_USER, {
       platform: "github",
       label: "test-token",
       value: "super-secret-github-token",
@@ -43,7 +44,7 @@ describe("CredentialsService — integration", { timeout: 30000 }, () => {
   });
 
   it("list() returns metadata only — no value or encryptedValue field", async () => {
-    const credentials = await service.list(TEST_USER);
+    const credentials = await service.list(TEST_ORG, TEST_USER);
     expect(Array.isArray(credentials)).toBe(true);
     for (const c of credentials) {
       expect(c).not.toHaveProperty("value");
@@ -55,47 +56,47 @@ describe("CredentialsService — integration", { timeout: 30000 }, () => {
   });
 
   it("getCredential() decrypts and returns exact plaintext", async () => {
-    const meta = await service.create(TEST_USER, {
+    const meta = await service.create(TEST_ORG, TEST_USER, {
       platform: "twitter",
       label: "api-key",
       value: "my-plaintext-value",
     });
-    const plaintext = await service.getCredential(meta.id, TEST_USER);
+    const plaintext = await service.getCredential(meta.id, TEST_ORG, TEST_USER);
     expect(plaintext).toBe("my-plaintext-value");
   });
 
   it("getCredential() throws for a different userId — cross-user isolation", async () => {
-    const meta = await service.create(TEST_USER, {
+    const meta = await service.create(TEST_ORG, TEST_USER, {
       platform: "slack",
       label: "token",
       value: "some-token",
     });
     await expect(
-      service.getCredential(meta.id, "different-user-id"),
+      service.getCredential(meta.id, TEST_ORG, "different-user-id"),
     ).rejects.toThrow(/not found/i);
   });
 
   it("update() re-encrypts — round-trip returns new value", async () => {
-    const meta = await service.create(TEST_USER, {
+    const meta = await service.create(TEST_ORG, TEST_USER, {
       platform: "npm",
       label: "token",
       value: "old-value",
     });
-    await service.update(meta.id, TEST_USER, "new-value");
-    const plaintext = await service.getCredential(meta.id, TEST_USER);
+    await service.update(meta.id, TEST_ORG, TEST_USER, "new-value");
+    const plaintext = await service.getCredential(meta.id, TEST_ORG, TEST_USER);
     expect(plaintext).toBe("new-value");
   });
 
   // Property 8: revoked credentials always throw
   it("getCredential() throws after revoke()", async () => {
-    const meta = await service.create(TEST_USER, {
+    const meta = await service.create(TEST_ORG, TEST_USER, {
       platform: "heroku",
       label: "api-key",
       value: "revoke-me",
     });
-    await service.revoke(meta.id, TEST_USER);
+    await service.revoke(meta.id, TEST_ORG, TEST_USER);
     await expect(
-      service.getCredential(meta.id, TEST_USER),
+      service.getCredential(meta.id, TEST_ORG, TEST_USER),
     ).rejects.toThrow(/revoked/i);
   });
 });

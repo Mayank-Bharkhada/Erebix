@@ -60,6 +60,7 @@ export type TaskPlan = {
 // The agent state passed through the LangGraph
 export type AgentState = {
   taskId: string;
+  orgId: string;
   userId: string;
   prompt: string;
   plan: TaskPlan | null;
@@ -69,6 +70,7 @@ export type AgentState = {
   browserSessionId: string | null;
   networkLog: NetworkRequest[];
   scrapedData: any[];
+  screenshots: string[];
   searchResults: SearchResult[];
   analysisResult: "done" | "retry" | "replan" | null;
   retryCount: number;

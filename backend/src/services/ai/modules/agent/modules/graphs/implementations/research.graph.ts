@@ -14,14 +14,11 @@ import BaseGraph from "@/services/ai/modules/agent/modules/graphs/contract/base.
 // REGISTRY
 import GraphRegistry from "@/services/ai/modules/agent/modules/graphs/contract/registry.graph";
 
-// TYPES
-import { AgentGraphState } from "@/services/ai/modules/agent/modules/graphs/contract/types.graph";
+// ROUTING
+import { routeAfterAnalysis, routeFromRouter } from "@/services/ai/modules/agent/modules/graphs/shared/routing.graph";
 
 // STATE
 import { StateAnnotation } from "@/services/ai/modules/agent/domain/state.agent";
-
-// CONFIGS
-import envConfig from "@/configs/env.config";
 
 // NODES
 import plannerNode  from "@/services/ai/modules/agent/modules/planner/domain/service.planner";
@@ -36,24 +33,6 @@ import notifyNode   from "@/services/ai/modules/agent/modules/nodes/notify.node"
 ----------------------------------*/
 
 class ResearchGraph extends BaseGraph {
-  // Reads analysisResult and routes to the next node, retries, replans, or ends
-  private routeAfterAnalyser(state: AgentGraphState): string {
-    if (state.analysisResult === "retry") {
-      return state.retryCount >= envConfig.agent.maxRetries ? "analyser" : "router";
-    }
-    if (state.analysisResult === "replan") {
-      return state.replanCount >= envConfig.agent.maxReplans ? END : "planner";
-    }
-    // "done" — go back to router; it will return "__end__" if no more steps
-    return "router";
-  }
-
-  // Routes from router node to the correct execution node (or END)
-  private routeFromRouter(state: AgentGraphState): string {
-    if (state.currentNode === "__end__" || state.error) return END;
-    return state.currentNode;
-  }
-
   protected build() {
     const graph = new StateGraph(StateAnnotation)
       .addNode("planner",  plannerNode.handler)
@@ -68,7 +47,7 @@ class ResearchGraph extends BaseGraph {
     graph.addEdge("planner", "router");
 
     // router → execution node or END
-    graph.addConditionalEdges("router", (s) => this.routeFromRouter(s));
+    graph.addConditionalEdges("router", (s) => routeFromRouter(s));
 
     // Every execution node → analyser
     graph.addEdge("search",  "analyser");
@@ -76,7 +55,7 @@ class ResearchGraph extends BaseGraph {
     graph.addEdge("notify",  "analyser");
 
     // analyser → router (next step / retry) | planner (replan) | END
-    graph.addConditionalEdges("analyser", (s) => this.routeAfterAnalyser(s));
+    graph.addConditionalEdges("analyser", (s) => routeAfterAnalysis(s));
 
     return graph.compile();
   }

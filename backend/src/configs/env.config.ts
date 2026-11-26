@@ -37,6 +37,8 @@ const envSchema = z.object({
   // DEFAULT
   DEFAULT_ADMIN_EMAIL: z.string().nonempty(),
   DEFAULT_ADMIN_PASSWORD: z.string().nonempty(),
+  DEFAULT_ORG_SLUG: z.string().nonempty().default("default"),
+  DEFAULT_ORG_NAME: z.string().nonempty().default("Default Organization"),
 
   // REDIS - LOCAL (ephemeral, single-server data)
   REDIS_LOCAL_HOST: z.string().default("127.0.0.1"),
@@ -57,7 +59,7 @@ const envSchema = z.object({
   REDIS_CLOUD_DB: z.coerce.number().default(0),
 
   // BROWSER
-  BROWSER_ENGINE: z.enum(["firefox", "chromium"]).default("firefox"),
+  BROWSER_ENGINE: z.enum(["firefox", "chromium"]).default("chromium"),
   BROWSER_POOL_SIZE: z.coerce.number().min(1).default(5),
 
   // VECTOR STORE (provider-agnostic — consumed by any IVectorStoreProvider implementation)
@@ -131,6 +133,10 @@ const envConfig = {
     admin: {
       email: envVars.DEFAULT_ADMIN_EMAIL,
       password: envVars.DEFAULT_ADMIN_PASSWORD,
+    },
+    org: {
+      slug: envVars.DEFAULT_ORG_SLUG,
+      name: envVars.DEFAULT_ORG_NAME,
     },
   },
   redis: {

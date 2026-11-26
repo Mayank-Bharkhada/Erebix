@@ -28,19 +28,19 @@ export default class UserService {
   }
 
   async findById(id: string): Promise<IUserData | null> {
-    return model().findById(id).populate("role").lean();
+    return model().findById(id).lean();
   }
 
   async findByEmail(email: string): Promise<IUserData | null> {
-    return model().findOne({ email }).populate("role").lean();
+    return model().findOne({ email }).lean();
   }
 
   async findByEmailForAuth(email: string): Promise<IUserData | null> {
-    return model().findOne({ email }).select("+password").populate("role").lean();
+    return model().findOne({ email }).select("+password").lean();
   }
 
   async update(id: string, data: Partial<IUserData>): Promise<IUserData | null> {
-    return model().findByIdAndUpdate(id, data, { new: true }).populate("role").lean();
+    return model().findByIdAndUpdate(id, data, { new: true }).lean();
   }
 
   async delete(id: string): Promise<boolean> {

@@ -1,26 +1,18 @@
-// AUTH NODE
+// AUTH NODE (Phase 4)
+// Runs user-configured login against an isolated browser context.
+// Credential plaintext is decrypted inside AuthFlowService and never stored in state.
 
-/*----------------------------------
-- IMPORTS
-----------------------------------*/
-
-// BASE
 import BaseNode, { NodeState, NodeResult } from "./base.node";
+import BrowserService from "@/services/browser/domain/service.browser";
+import AuthFlowService from "@/services/automation/domain/service.auth";
 
-// CREDENTIALS SERVICE
-import CredentialsService from "@/services/credentials/domain/service.credentials";
-
-/*----------------------------------
-- CLASS
-----------------------------------*/
-
-// Fetches credential in-memory and uses it — plaintext never written to state
 class AuthNode extends BaseNode {
   async execute(state: NodeState): Promise<NodeResult> {
+    const config = state.loginConfig;
     const currentStep = state.plan?.steps[state.currentStepIndex];
-    const credentialId = currentStep?.params.credentialId;
+    const credentialRef = config?.credentialRef ?? currentStep?.params?.credentialId;
 
-    if (!credentialId) {
+    if (!config || !credentialRef) {
       return {
         executionPath: ["auth:skip"],
         currentNode: "auth",
@@ -29,29 +21,34 @@ class AuthNode extends BaseNode {
       };
     }
 
+    let domain = config.website;
     try {
-      const credentialsService = new CredentialsService();
-      const plaintext = await credentialsService.getCredential(
-        String(credentialId),
-        state.userId,
-        state.taskId,
-      );
+      domain = new URL(config.loginUrl).hostname;
+    } catch {
+      // validateLoginConfig will reject an invalid URL in AuthFlowService
+    }
 
-      // Plaintext used here and immediately discarded — never stored in state
-      void plaintext;
+    const { session, context } = await BrowserService.acquireSession(
+      domain.replace(/^https?:\/\//i, "").split("/")[0],
+      state.orgId,
+      state.userId,
+      { runId: state.taskId, reuseSessionId: state.browserSessionId },
+    );
 
+    try {
+      await new AuthFlowService().login(context, config, state.orgId, state.userId, state.taskId);
       return {
         executionPath: ["auth:login"],
+        browserSessionId: session.id,
         currentNode: "auth",
         currentStepIndex: state.currentStepIndex + 1,
         analysisResult: null,
       };
     } catch (error) {
-      return {
-        error: `AuthNode failed: ${error instanceof Error ? error.message : String(error)}`,
-        currentNode: "auth",
-      };
+      const message = error instanceof Error ? error.message : String(error);
+      return { error: message, currentNode: "auth" };
     }
+    // Contexts are released once by RunRunner after the graph finishes.
   }
 }
 

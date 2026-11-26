@@ -8,3 +8,4 @@ dist
 // FILES
 .env
 package-lock.json
+*.log

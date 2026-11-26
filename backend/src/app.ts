@@ -31,6 +31,11 @@ import errorMiddleware from "@/shared/middlewares/error.middleware";
 // HANDLERS
 import { ResponseHandler } from "@/shared/handlers/response.handler";
 
+// DASHBOARD (Phase 3) — static assets served under the default Helmet CSP
+import {
+  dashboardHtml, dashboardJs, dashboardCss,
+} from "@/services/dashboard/api/page.dashboard";
+
 /*----------------------------------
 - APP
 ----------------------------------*/
@@ -67,6 +72,11 @@ app.get("/health", (req, res) =>
 
 // Mount API routes
 app.use("/api", apiRouter);
+
+// Operator dashboard — a browser client of the same API (no separate business logic)
+app.get("/dashboard", (_req, res) => res.type("html").send(dashboardHtml));
+app.get("/dashboard/app.js", (_req, res) => res.type("application/javascript").send(dashboardJs));
+app.get("/dashboard/app.css", (_req, res) => res.type("text/css").send(dashboardCss));
 
 // Global error handler — must be last
 app.use(errorMiddleware);

@@ -10,34 +10,43 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 // CONFIG
 import envConfigs from "@/configs/env.config";
 
-// TYPES
-import { IUserData } from "@/services/auth/shared/types/types.auth";
-
 /*----------------------------------
 - TYPES
 ----------------------------------*/
 
-export interface AuthJwtPayload extends JwtPayload {
+// P1-03: identity plus the selected active organization. No role/permission
+// claims — the active membership is validated from the database per request
+// (P1-04), so stale claims cannot grant access after a role change.
+export type AuthJwtPayload = JwtPayload & {
   id: string;
-  tenantId: string;
-}
+  orgId: string;
+  orgSlug: string;
+};
+
+export type TokenInput = {
+  id: string;
+  orgId: string;
+  orgSlug: string;
+};
 
 /*----------------------------------
 - UTILS
 ----------------------------------*/
 
-export const generateToken = (user: IUserData): string => {
+export const generateToken = (input: TokenInput): string => {
   return jwt.sign(
     {
-      id: (user._id as { toString(): string }).toString(),
-      role: (user.role as { _id?: unknown })?._id ?? user.role,
+      id: input.id.toString(),
+      orgId: input.orgId.toString(),
+      orgSlug: input.orgSlug,
     },
     envConfigs.auth.jwtSecretKey,
-    { expiresIn: "24h" }
+    { expiresIn: "24h" },
   );
 };
 
-// Verify token and cast to strongly-typed payload
+// Verify token and cast to strongly-typed payload. Throws for malformed or
+// expired tokens; callers must translate that into a 403 response.
 export const verifyToken = (token: string): AuthJwtPayload => {
   const decoded = jwt.verify(token, envConfigs.auth.jwtSecretKey);
   return decoded as AuthJwtPayload;

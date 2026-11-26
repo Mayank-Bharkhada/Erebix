@@ -79,8 +79,8 @@ class ChromiumBrowserContext extends BaseBrowserContext {
     await this.page.fill(selector, value);
   }
 
-  async evaluate<T>(fn: () => T): Promise<T> {
-    return await this.page.evaluate(fn);
+  async evaluate<T, A = undefined>(fn: (arg: A) => T, arg?: A): Promise<T> {
+    return await this.page.evaluate(fn as never, arg as never);
   }
 
   async screenshot(): Promise<Buffer> {
@@ -101,7 +101,9 @@ class ChromiumBrowserContext extends BaseBrowserContext {
 ----------------------------------*/
 
 class ChromiumEngine extends BaseBrowserEngine {
+  // One long-lived worker-level browser process; contexts are per-run and isolated.
   private browser: Browser | null = null;
+  private proxyKey = "";
 
   async launch(options: EngineOptions): Promise<BaseBrowserContext> {
     try {
@@ -113,7 +115,13 @@ class ChromiumEngine extends BaseBrowserEngine {
         launchOpts.proxy = this.buildProxy(options.proxy);
       }
 
-      this.browser = await chromium.launch(launchOpts);
+      // A proxy change requires a new process; otherwise the process is reused.
+      const nextProxyKey = options.proxy ? JSON.stringify(options.proxy) : "none";
+      if (!this.browser || this.proxyKey !== nextProxyKey) {
+        if (this.browser) await this.browser.close();
+        this.browser = await chromium.launch(launchOpts);
+        this.proxyKey = nextProxyKey;
+      }
 
       const context = await this.browser.newContext({
         userAgent: options.fingerprint.userAgent,
@@ -121,6 +129,9 @@ class ChromiumEngine extends BaseBrowserEngine {
         locale: options.fingerprint.locale,
         timezoneId: options.fingerprint.timezone,
       });
+      await context.addInitScript((platform: string) => {
+        Object.defineProperty(navigator, "platform", { get: () => platform });
+      }, options.fingerprint.platform);
 
       const page = await context.newPage();
       return new ChromiumBrowserContext(page);
@@ -144,6 +155,7 @@ class ChromiumEngine extends BaseBrowserEngine {
     if (this.browser) {
       await this.browser.close();
       this.browser = null;
+      this.proxyKey = "";
     }
   }
 }

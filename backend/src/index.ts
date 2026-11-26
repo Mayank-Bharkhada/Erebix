@@ -25,7 +25,12 @@ import "@/services/ai/modules/providers/embeddings/implementations/ollama.embedd
 import "@/services/ai/modules/providers/vectorstore/implementations/qdrant.vectorstore";
 
 // BROWSER POOL
-import BrowserPoolService from "@/services/browser/modules/pool/domain/service.pool";
+import BrowserService from "@/services/browser/domain/service.browser";
+
+// DURABLE RUNS (Phase 2)
+import RunRunner from "@/services/automation/domain/service.runner";
+import runQueue from "@/services/automation/domain/queue.run";
+import scheduleDispatcher from "@/services/scheduling/domain/service.dispatcher";
 
 
 /*----------------------------------
@@ -36,31 +41,34 @@ const PORT = envConfigs.app.port ?? 3000;
 /*----------------------------------
 - GRACEFUL SHUTDOWN
 ----------------------------------*/
-const gracefulShutdown = (signal: string): void => {
+let shuttingDown = false;
+const gracefulShutdown = async (signal: string): Promise<void> => {
+  if (shuttingDown) return;
+  shuttingDown = true;
   Logger.info(`\n${signal} received, shutting down gracefully...`);
 
-  // Disconnect from database
-  db.disconnect();
-
-  // Close HTTP server
-  httpServer.close((err) => {
-    if (err) {
-      Logger.error("Error closing server:", {
-        error: err.message,
-        stack: err.stack,
-        name: err.name,
-      });
-      process.exit(1);
-    }
-    Logger.info("Server closed successfully");
-    process.exit(0);
-  });
-
-  // Force exit after 10 seconds
-  setTimeout(() => {
+  // Force exit after 10 seconds if a dependency hangs
+  const forceExit = setTimeout(() => {
     Logger.error("Shutdown timeout, forcing exit...");
     process.exit(1);
   }, 10000);
+  forceExit.unref();
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      httpServer.close((err) => (err ? reject(err) : resolve()));
+    });
+    await runQueue.close();
+    await scheduleDispatcher.close();
+    await BrowserService.closeAll();
+    await db.disconnect();
+    Logger.info("Server closed successfully");
+  } catch (err) {
+    Logger.error("Error during graceful shutdown:", err);
+  } finally {
+    clearTimeout(forceExit);
+    process.exit(0);
+  }
 };
 
 // Register shutdown handlers
@@ -99,6 +107,29 @@ async function startServer() {
 
     // Init Job Queue
     const allQueues = await initQueue();
+
+    // Reconcile Run state and quota leases after a restart. Failures here must
+    // not prevent the API from starting; reconciliation is retried on next boot.
+    try {
+      const report = await new RunRunner().reconcileAfterRestart();
+      Logger.info(`Run recovery completed for ${report.length} organization(s).`);
+    } catch (error) {
+      Logger.error("Run recovery failed:", error);
+    }
+
+    // Rebuild BullMQ schedulers from MongoDB (source of truth) after boot.
+    try {
+      const count = await scheduleDispatcher.syncFromMongo();
+      Logger.info(`Reconciled ${count} schedule(s) from MongoDB.`);
+    } catch (error) {
+      Logger.error("Schedule reconciliation failed:", error);
+    }
+
+    // Expired isolated browser contexts are swept periodically.
+    const sessionSweeper = setInterval(() => {
+      BrowserService.sweepExpiredSessions().catch(() => undefined);
+    }, 60_000);
+    sessionSweeper.unref();
 
     // Browser pool service initialises on first use (lazy init via factory)
     Logger.info(`Browser engine configured: ${envConfigs.browser.engine}, pool size: ${envConfigs.browser.poolSize}`);

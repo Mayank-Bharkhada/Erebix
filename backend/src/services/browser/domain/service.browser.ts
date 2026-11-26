@@ -1,4 +1,4 @@
-﻿// BROWSER SERVICE FACADE
+// BROWSER SERVICE FACADE
 
 /*----------------------------------
 - IMPORTS
@@ -35,13 +35,18 @@ import { SearchResult } from "@/services/ai/shared/types/types.ai";
 // BrowserService — facade exposing pool, scrape, search, and captcha
 class BrowserService {
   // Acquire a browser session for a domain
-  async acquireSession(domain: string, userId: string): Promise<{ session: BrowserSession; context: BaseBrowserContext }> {
-    return await BrowserPoolService.acquireSession(domain, userId);
+  async acquireSession(
+    domain: string,
+    orgId: string,
+    userId: string,
+    options: { runId?: string; reuseSessionId?: string | null } = {},
+  ): Promise<{ session: BrowserSession; context: BaseBrowserContext }> {
+    return await BrowserPoolService.acquireSession(domain, orgId, userId, options);
   }
 
   // Release a browser session
-  async releaseSession(sessionId: string, userId: string): Promise<void> {
-    await BrowserPoolService.releaseSession(sessionId, userId);
+  async releaseSession(sessionId: string, orgId: string, userId: string): Promise<void> {
+    await BrowserPoolService.releaseSession(sessionId, orgId, userId);
   }
 
   // Scrape text from the current page
@@ -67,6 +72,15 @@ class BrowserService {
   // Resolve a CAPTCHA solver by name
   resolveCaptchaSolver(name: string) {
     return CaptchaSolverRegistry.resolve(name);
+  }
+
+  /** Release all browser contexts belonging to one durable Run. */
+  async releaseRunSessions(runId: string, orgId: string, userId: string): Promise<void> {
+    await BrowserPoolService.releaseRunSessions(runId, orgId, userId);
+  }
+
+  async sweepExpiredSessions(): Promise<number> {
+    return BrowserPoolService.sweepExpired();
   }
 
   // Close all pooled browser instances

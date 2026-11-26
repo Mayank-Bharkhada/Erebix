@@ -41,21 +41,18 @@ describe("FingerprintService", () => {
     }
   });
 
-  // Property 16: consecutive calls produce different fingerprints
-  it("two consecutive calls for the same domain always differ in at least one field", () => {
-    let differentCount = 0;
-    for (let i = 0; i < 20; i++) {
-      const fp1 = FingerprintService.generate("example.com");
-      const fp2 = FingerprintService.generate("example.com");
-      const isDifferent = REQUIRED_FIELDS.some((f) => {
-        const v1 = JSON.stringify(fp1[f]);
-        const v2 = JSON.stringify(fp2[f]);
-        return v1 !== v2;
-      });
-      if (isDifferent) differentCount++;
-    }
-    // At least 90% of pairs should differ (canvasNoise + audioContextSeed are always random)
-    expect(differentCount).toBeGreaterThanOrEqual(18);
+  it("is stable for the same identity profile", () => {
+    FingerprintService.clear();
+    const first = FingerprintService.generate("org-1:user-1:example.com");
+    const second = FingerprintService.generate("org-1:user-1:example.com");
+    expect(second).toEqual(first);
+  });
+
+  it("gives different identities different profiles", () => {
+    FingerprintService.clear();
+    const first = FingerprintService.generate("org-1:user-1:example.com");
+    const second = FingerprintService.generate("org-2:user-1:example.com");
+    expect(REQUIRED_FIELDS.some((f) => JSON.stringify(first[f]) !== JSON.stringify(second[f]))).toBe(true);
   });
 
   it("userAgent is a non-empty string", () => {

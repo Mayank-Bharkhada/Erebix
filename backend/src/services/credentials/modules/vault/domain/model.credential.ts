@@ -19,9 +19,11 @@ import { ICredentialData } from "@/services/credentials/shared/types/types.crede
 
 export const credentialSchema = new Schema<ICredentialData>(
   {
+    orgId: { type: String, required: true, index: true },
     userId: { type: String, required: true, index: true },
     platform: { type: String, required: true },
     label: { type: String, required: true },
+    username: { type: String, default: undefined },
     encryptedValue: { type: String, required: true },
     iv: { type: String, required: true },
     authTag: { type: String, required: true },

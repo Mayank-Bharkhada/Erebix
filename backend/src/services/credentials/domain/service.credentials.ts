@@ -1,4 +1,4 @@
-﻿// CREDENTIALS SERVICE
+// CREDENTIALS SERVICE
 
 /*----------------------------------
 - IMPORTS
@@ -31,20 +31,22 @@ import {
 
 export default class CredentialsService {
   // Create a new credential — encrypts the value, never stores plaintext
-  async create(userId: string, input: CredentialInput): Promise<CredentialMetadata> {
+  async create(orgId: string, userId: string, input: CredentialInput): Promise<CredentialMetadata> {
     const { encryptedValue, iv, authTag } = VaultModule.encrypt(input.value);
 
     const CredentialModel = getCredentialModel();
     const credential = await CredentialModel.create({
+      orgId,
       userId,
       platform: input.platform,
       label: input.label,
+      username: input.username,
       encryptedValue,
       iv,
       authTag,
     });
 
-    await this.writeAudit(credential._id.toString(), userId, "created");
+    await this.writeAudit(credential._id.toString(), orgId, userId, "created");
 
     return this.toMetadata(credential);
   }
@@ -53,12 +55,14 @@ export default class CredentialsService {
   // Plaintext never persisted to DB, logs, or AgentState
   async getCredential(
     credentialId: string,
+    orgId: string,
     userId: string,
     taskId?: string,
   ): Promise<string> {
     const CredentialModel = getCredentialModel();
     const credential = await CredentialModel.findOne({
       _id: credentialId,
+      orgId,
       userId, // enforced at query level — no application-layer-only check
     });
 
@@ -70,7 +74,7 @@ export default class CredentialsService {
       throw new Error("CredentialRevokedError: this credential has been revoked");
     }
 
-    await this.writeAudit(credentialId, userId, "read", taskId);
+    await this.writeAudit(credentialId, orgId, userId, "read", taskId);
 
     return VaultModule.decrypt({
       encryptedValue: credential.encryptedValue,
@@ -79,15 +83,43 @@ export default class CredentialsService {
     });
   }
 
+  /**
+   * Login-specific accessor: returns the username alongside the decrypted
+   * value, writes the same audit entry, and never returns the document.
+   */
+  async getCredentialForLogin(
+    credentialId: string,
+    orgId: string,
+    userId: string,
+    taskId: string,
+  ): Promise<{ username: string; value: string }> {
+    const CredentialModel = getCredentialModel();
+    const credential = await CredentialModel.findOne({
+      _id: credentialId, orgId, userId,
+    });
+    if (!credential) throw new Error("CredentialNotFound: credential not found for this user");
+    if (credential.revokedAt) throw new Error("CredentialRevokedError: this credential has been revoked");
+
+    await this.writeAudit(credentialId, orgId, userId, "read", taskId);
+    const value = VaultModule.decrypt({
+      encryptedValue: credential.encryptedValue,
+      iv: credential.iv,
+      authTag: credential.authTag,
+    });
+    return { username: credential.username ?? "", value };
+  }
+
   // Update a credential's value — re-encrypts with a new IV
   async update(
     credentialId: string,
+    orgId: string,
     userId: string,
     newValue: string,
   ): Promise<CredentialMetadata> {
     const CredentialModel = getCredentialModel();
     const credential = await CredentialModel.findOne({
       _id: credentialId,
+      orgId,
       userId,
     });
 
@@ -106,16 +138,17 @@ export default class CredentialsService {
     credential.authTag = authTag;
     await credential.save();
 
-    await this.writeAudit(credentialId, userId, "updated");
+    await this.writeAudit(credentialId, orgId, userId, "updated");
 
     return this.toMetadata(credential);
   }
 
   // Revoke a credential — soft delete, audit trail preserved
-  async revoke(credentialId: string, userId: string): Promise<void> {
+  async revoke(credentialId: string, orgId: string, userId: string): Promise<void> {
     const CredentialModel = getCredentialModel();
     const credential = await CredentialModel.findOne({
       _id: credentialId,
+      orgId,
       userId,
     });
 
@@ -126,13 +159,14 @@ export default class CredentialsService {
     credential.revokedAt = new Date();
     await credential.save();
 
-    await this.writeAudit(credentialId, userId, "revoked");
+    await this.writeAudit(credentialId, orgId, userId, "revoked");
   }
 
   // List all credentials for a user — metadata only, never includes values
-  async list(userId: string): Promise<CredentialMetadata[]> {
+  async list(orgId: string, userId: string): Promise<CredentialMetadata[]> {
     const CredentialModel = getCredentialModel();
     const credentials = await CredentialModel.find({
+      orgId,
       userId,
       revokedAt: null,
     }).sort({ createdAt: -1 });
@@ -143,6 +177,7 @@ export default class CredentialsService {
   // Write an audit entry — never contains the credential value
   private async writeAudit(
     credentialId: string,
+    orgId: string,
     userId: string,
     action: ICredentialAuditEntryData["action"],
     taskId?: string,
@@ -150,6 +185,7 @@ export default class CredentialsService {
     try {
       const AuditLogModel = getAuditLogModel();
       await AuditLogModel.create({
+        orgId,
         credentialId,
         userId,
         taskId: taskId ?? "",
@@ -169,6 +205,7 @@ export default class CredentialsService {
       id: credential._id.toString(),
       platform: credential.platform,
       label: credential.label,
+      username: credential.username,
       createdAt: credential.createdAt,
       updatedAt: credential.updatedAt,
     };

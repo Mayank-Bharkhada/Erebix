@@ -1,4 +1,4 @@
-﻿// AGENT ROUTER FILE
+// AGENT ROUTER FILE
 
 /*----------------------------------
 - IMPORTS
@@ -11,7 +11,11 @@ import { Router } from "express";
 import AgentController from "./controller.agent";
 
 // MIDDLEWARES
-import { authMiddleware } from "@/services/auth/api/middleware.auth";
+import {
+  authMiddleware,
+  tenantMiddleware,
+} from "@/services/auth/api/middleware.auth";
+import { routePermissions } from "@/services/auth/api/constants.auth";
 
 /*----------------------------------
 - ROUTER
@@ -20,34 +24,39 @@ import { authMiddleware } from "@/services/auth/api/middleware.auth";
 const agentRouter = Router();
 const agentController = new AgentController();
 
-// All agent routes require authentication
+// All agent routes require authentication + a valid active-org membership.
 agentRouter.post(
   "/tasks",
-  authMiddleware("user"),
+  authMiddleware(),
+  tenantMiddleware(routePermissions.taskCreate),
   agentController.createTask,
 );
 
 agentRouter.post(
   "/tasks/:id/run",
-  authMiddleware("user"),
+  authMiddleware(),
+  tenantMiddleware(routePermissions.taskCreate),
   agentController.runTask,
 );
 
 agentRouter.get(
   "/tasks",
-  authMiddleware("user"),
+  authMiddleware(),
+  tenantMiddleware(routePermissions.taskRead),
   agentController.listTasks,
 );
 
 agentRouter.get(
   "/tasks/:id",
-  authMiddleware("user"),
+  authMiddleware(),
+  tenantMiddleware(routePermissions.taskRead),
   agentController.getTask,
 );
 
 agentRouter.delete(
   "/tasks/:id",
-  authMiddleware("user"),
+  authMiddleware(),
+  tenantMiddleware(routePermissions.taskCancel),
   agentController.cancelTask,
 );
 

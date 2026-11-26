@@ -59,19 +59,41 @@ const randomFloat = (min: number, max: number): number =>
 
 // Generates a unique BrowserFingerprint for each session
 class FingerprintService {
-  // Returns a full fingerprint with all required fields — unique per call
-  generate(domain: string): BrowserFingerprint {
-    return {
-      userAgent: pick(USER_AGENTS),
-      viewport: pick(VIEWPORTS),
-      locale: pick(LOCALES),
-      timezone: pick(TIMEZONES),
-      platform: pick(PLATFORMS),
+  // Stable per identity profile (org+user+domain): reuse across steps keeps one
+  // identity instead of rotating random values on every acquire.
+  private profiles = new Map<string, BrowserFingerprint>();
+
+  generate(identityKey: string): BrowserFingerprint {
+    const existing = this.profiles.get(identityKey);
+    if (existing) return existing;
+
+    let hash = 2166136261;
+    for (let i = 0; i < identityKey.length; i++) {
+      hash ^= identityKey.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    const pickFor = <T>(arr: T[], salt: number): T => {
+      const index = Math.abs((hash + salt * 2654435761) >>> 0) % arr.length;
+      return arr[index];
+    };
+
+    const fingerprint: BrowserFingerprint = {
+      userAgent: pickFor(USER_AGENTS, 1),
+      viewport: pickFor(VIEWPORTS, 2),
+      locale: pickFor(LOCALES, 3),
+      timezone: pickFor(TIMEZONES, 4),
+      platform: pickFor(PLATFORMS, 5),
       canvasNoise: randomFloat(0.0001, 0.9999),
-      webglVendor: pick(WEBGL_VENDORS),
-      webglRenderer: pick(WEBGL_RENDERERS),
+      webglVendor: pickFor(WEBGL_VENDORS, 6),
+      webglRenderer: pickFor(WEBGL_RENDERERS, 7),
       audioContextSeed: Math.floor(Math.random() * 1000000),
     };
+    this.profiles.set(identityKey, fingerprint);
+    return fingerprint;
+  }
+
+  clear(): void {
+    this.profiles.clear();
   }
 }
 

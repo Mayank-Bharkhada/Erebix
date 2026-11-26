@@ -32,7 +32,7 @@ abstract class BaseBrowserContext {
   abstract navigate(url: string): Promise<void>;
   abstract click(selector: string): Promise<void>;
   abstract fill(selector: string, value: string): Promise<void>;
-  abstract evaluate<T>(fn: () => T): Promise<T>;
+  abstract evaluate<T, A = undefined>(fn: (arg: A) => T, arg?: A): Promise<T>;
   abstract screenshot(): Promise<Buffer>;
   abstract getNetworkLog(): NetworkRequest[];
   abstract close(): Promise<void>;

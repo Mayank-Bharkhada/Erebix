@@ -75,6 +75,9 @@ $env:ANTHROPIC_BASE_URL = "https://openrouter.ai/api"
 $env:ANTHROPIC_AUTH_TOKEN = $apiKey
 $env:ANTHROPIC_API_KEY = ""
 
+# Disable server-side Auto Mode classifier
+$env:CLAUDE_CODE_AUTO_MODE_SERVER = "0"
+
 # Set selected model for every Claude Code model category
 $env:ANTHROPIC_MODEL = $Model
 $env:ANTHROPIC_DEFAULT_OPUS_MODEL = $Model

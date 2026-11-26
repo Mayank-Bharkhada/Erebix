@@ -43,10 +43,14 @@ export type EngineOptions = {
 // Session metadata tracked by SessionManager
 export type BrowserSession = {
   id: string;
+  orgId: string;
   userId: string;
   domain: string;
   contextId: string;
   createdAt: Date;
+  /** Durable Run this session belongs to (undefined for legacy ad-hoc sessions). */
+  runId?: string;
+  expiresAt?: number;
 };
 
 // Re-export shared types for convenience
